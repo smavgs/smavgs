@@ -17,11 +17,12 @@ The runner fetches seven public rules at a pinned revision and verifies every SH
 | --- | ---: | --- |
 | Original files | 130,217 | Sum of seven original byte lengths |
 | Smavgs | 8,758 | Native archive including path index, metadata and checksums |
+| Original Python Smavg | 55,414 | Same source, pinned public encoder, full archive with seven verified restores |
 | ZIP | 55,081 | One DEFLATE level-9 record per file |
 | tar.xz | **7,944** | One deterministic USTAR stream compressed with XZ preset 6 |
 | Independent 15-byte note | 496 | Whole Smavgs archive, a 481-byte increase |
 
-The related corpus shrank by **93.27%** versus original bytes. tar.xz produced the smallest archive on this input. Smavgs adds the ability to inspect, verify, extract and reuse that material through the same local agent tool.
+The related corpus shrank by **93.27%** versus original bytes. The Rust archive was **84.20% smaller than the original Python Smavg archive** on this corpus. The original planner chose seven fallback records across the editor directories. Its timestamp and absolute source path can move its total by a few bytes on a rerun. tar.xz produced the smallest archive on this input. Smavgs adds the ability to inspect, verify, extract and reuse that material through the same local agent tool.
 
 ## Context and tool discovery
 
@@ -40,7 +41,19 @@ All four cells use the same local text estimator on file text and discovery resu
 
 The formatted callable contract was 14,053 UTF-8 bytes. A real zstd level-3 body was 1,054 bytes and decompressed to the original SHA-256. Headers and packet framing add overhead. This measurement is independent of prompt tokens and archive size.
 
-The tested Intel macOS release executable was 3,080,700 bytes. The vendor’s Intel Gateway executable measured 134,346,784 bytes and hosts additional language runtimes and services. These are bare executable sizes. The Rust receiver path also requires a Python interpreter when invoking Python. The receipt records 25 local CLI-startup observations and the binary’s exact size; timing varies by system.
+The tested Intel macOS release executable was 3,100,876 bytes. The vendor’s Intel Gateway executable measured 134,346,784 bytes and hosts additional language runtimes and services. These are bare executable sizes. The Rust receiver path also requires a Python interpreter when invoking Python. The receipt records 25 local CLI-startup observations and the binary’s exact size; timing varies by system.
+
+## Hosted calls
+
+We executed 10,000 successful calls per path for the same bill calculation on the Intel Mac. Each HTTP client reused its connection. The first Rust-hosted call, including interpreter initialization, took 302.8 ms. Subsequent calls reused the worker and rechecked the receiver source digest each time.
+
+| Path | Median | p95 |
+| --- | ---: | ---: |
+| Direct Python function | 0.97 µs | 1.08 µs |
+| Minimal persistent Python HTTP route | 0.545 ms | 0.695 ms |
+| Smavgs HTTP → pinned Python receiver | 0.636 ms | 0.775 ms |
+
+An early implementation started a fresh interpreter per call and measured about 301 ms median over 100 calls. The released host initializes once. These local observations reflect this machine and workload. [Raw latency receipt](latency-macos-intel.json) · [Reproduce with `--samples 10000`](../scripts/latency.py)
 
 ## Earlier Smavg evidence
 

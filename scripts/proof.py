@@ -41,9 +41,13 @@ def proof(binary, root, tmp):
         return json.loads(command(*args))
     def rpc(mode, method, params):
         request = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+        init = {"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"smavgs-proof","version":"1"}}}
+        ready = {"jsonrpc":"2.0","method":"notifications/initialized"}
         result = subprocess.run([str(binary), "mcp", "--root", str(REPO / "examples"), "--module", str(contract), "--discovery", mode],
-                                input=compact(request) + b"\n", stdout=subprocess.PIPE, check=True)
-        answer = json.loads(result.stdout)["result"]
+                                input=b"\n".join(map(compact,(init,ready,request))) + b"\n", stdout=subprocess.PIPE, check=True)
+        handshake, reply = map(json.loads, result.stdout.splitlines())
+        assert handshake["result"]["protocolVersion"] == "2025-11-25"
+        answer = reply["result"]
         if answer.get("isError"):
             raise ValueError(answer)
         return answer
@@ -114,7 +118,20 @@ def proof(binary, root, tmp):
                               "context_only":text_cost+one+disc_tokens[0],
                               "compact_discovery_only":file_cost+sum(disc_tokens[1:]),
                               "both":text_cost+one+sum(disc_tokens[1:])}
-    return {"corpus_commit":meta["commit"], "binary_bytes":binary.stat().st_size, "platform":platform.system()+" "+platform.release()+" "+platform.machine(),
+    old = {}
+    legacy = REPO / "compat/smavg/src"
+    if (legacy / "smavg/container.py").is_file():
+        sys.path.insert(0,str(legacy))
+        from smavg.container import pack_container, verify_container, restore_container
+        prior = tmp / "original.smavg"
+        previous = pack_container(root,prior)
+        assert verify_container(prior)[0]
+        legacy_out = tmp / "old-restore"
+        restore_container(prior, legacy_out)
+        assert all((legacy_out / p).read_bytes() == b for p, b in data.items())
+        old = {"bytes":prior.stat().st_size, "history_families":len(previous["families"]), "files_restored_equal":len(paths),
+               "commit":"45936f7a40bdf55fa76e9806367e1ca63ca31f90"}
+    return {"original_smavg":old,"corpus_commit":meta["commit"], "binary_bytes":binary.stat().st_size, "platform":platform.system()+" "+platform.release()+" "+platform.machine(),
             "storage":{"files":len(paths),"source_bytes":sum(map(len,data.values())),"smavg_bytes":stats["archive_bytes"],
                        "sha256":stats["sha256"],"zip_deflate_9_bytes":zip_path.stat().st_size,"tar_xz_6_bytes":tar_path.stat().st_size,
                        "files_restored_equal":len(paths)},

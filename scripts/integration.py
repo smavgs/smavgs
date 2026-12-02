@@ -30,6 +30,9 @@ def run(binary, tmp):
     assert len(result["surface"]["methods"]) == 3
     assert cli("call",contract,"Energy.calculate_bill","--root",root,"--args",'{"kwh":250}',"--ledger",ledger)==60.0
     assert proc("call",contract,"Energy.calculate_bill","--root",root,"--args",'{"kwh":-1}',"--ledger",ledger,check=False).returncode!=0
+    sys.path.insert(0, str(REPO))
+    from runtime.direct import call as direct
+    assert direct(contract, root, "Energy.bill_for", {"kwh":250}, result["sha256"]) == {"kwh":250.0,"total":60.0}
     summary = cli("ledger",ledger)
     assert (summary["successful_calls"],summary["failed_calls"])==(1,1)
 
@@ -61,7 +64,7 @@ def run(binary, tmp):
     assert [r["id"] for r in replies]==[1,2,3,4,5]
     assert json.loads(replies[3]["result"]["content"][0]["text"])["content"]==source.read_text()
     assert json.loads(replies[4]["result"]["content"][0]["text"])==60.0
-    child=subprocess.Popen([str(binary),"serve","--root",str(root),"--module",str(contract),"--port","0"],stderr=subprocess.PIPE,text=True,env=env)
+    child=subprocess.Popen([str(binary),"serve","--root",str(root),"--module",str(contract),"--port","0","--ledger",str(ledger)],stderr=subprocess.PIPE,text=True,env=env)
     try:
         endpoint=child.stderr.readline().strip().split()[-1]
         assert endpoint.startswith("http://127.0.0.1:")
@@ -81,6 +84,13 @@ def run(binary, tmp):
             output,headers=post("/rpc",packed,**{"Content-Encoding":"zstd","Accept-Encoding":"zstd"})
             assert headers["Content-Encoding"]=="zstd"
             assert json.loads(subprocess.check_output(["zstd","-qdc"],input=output))["result"]["total"]==60
+        bad=json.dumps(req(6,"call",{"method":"Energy.calculate_bill","arguments":{"kwh":-1}})).encode()
+        assert "error" in json.loads(post("/rpc",bad)[0])
+        assert json.loads(post("/rpc",request)[0])["result"]["total"] == 60
+        original=source.read_bytes()
+        source.write_bytes(original+b"\n# changed while serving\n")
+        assert "source changed" in json.loads(post("/rpc",request)[0])["error"]["message"]
+        source.write_bytes(original)
         ws = """
           const ws = new WebSocket(process.argv[1]);
           const timeout = setTimeout(() => process.exit(2), 5000);
@@ -92,6 +102,8 @@ def run(binary, tmp):
     finally:
         child.terminate()
         child.wait(5)
+    wire = cli("ledger", ledger)["wire"]
+    assert wire["successful_responses"] >= 3 and wire["successful_response_body_bytes"] > 0 and wire["failed_responses"] == 2
     source.write_text(source.read_text()+"\n# source updated\n")
     assert proc("call",contract,"Energy.bill_for","--root",root,"--args",'{"kwh":250}',check=False).returncode
     fails=tmp/"refuse.py"

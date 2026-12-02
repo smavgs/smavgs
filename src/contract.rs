@@ -6,12 +6,12 @@ use serde_json::{json, Value};
 use std::{
     fs::File,
     io::Write,
-    path::Path,
+    path::{Path, PathBuf},
     process::{Command, Stdio},
 };
-const HOST: &str = include_str!("../runtime/python_host.py");
+pub(crate) const HOST: &str = include_str!("../runtime/python_host.py");
 const GENERATOR: &str = include_str!("../runtime/clients.py");
-const LIMIT: u64 = 8 * 1024 * 1024;
+pub(crate) const LIMIT: u64 = 8 * 1024 * 1024;
 
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -37,31 +37,34 @@ pub struct Contract {
     pub sha256: String,
 }
 
-fn python(script: &str, payload: &Value) -> Result<Value> {
+pub(crate) fn python_command(script: &str) -> Command {
     let env = std::env::var_os("SMAVGS_PYTHON").unwrap_or_else(|| "python3".into());
-    let mut child = Command::new(env)
-        .args(["-I", "-B", "-c", script])
+    let mut cmd = Command::new(env);
+    cmd.args(["-I", "-B", "-u", "-c", script])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(Stdio::inherit())
+        .stderr(Stdio::inherit());
+    cmd
+}
+fn python(script: &str, payload: &Value) -> Result<Value> {
+    let mut child = python_command(script)
         .spawn()
         .context("starting python3; set SMAVGS_PYTHON to a Python 3.9+ executable")?;
     let sent = serde_json::to_writer(
         child.stdin.take().context("missing receiver pipe")?,
         payload,
     );
-    let result = child.wait_with_output()?;
-    ensure!(
-        result.status.success(),
-        "Python receiver failed ({})",
-        result.status
+    let output = bounded(
+        child.stdout.take().context("missing receiver stdout")?,
+        LIMIT,
     );
+    if output.is_err() {
+        let _ = child.kill();
+    }
+    let status = child.wait()?;
+    ensure!(status.success(), "Python receiver failed ({})", status);
     sent?;
-    ensure!(
-        result.stdout.len() as u64 <= LIMIT,
-        "receiver output exceeds 8 MiB"
-    );
-    Ok(serde_json::from_slice(&result.stdout)?)
+    Ok(serde_json::from_slice(&output?)?)
 }
 pub fn expose(root: &Path, source: &Path, only: &[String], out: &Path) -> Result<Contract> {
     let root = root.canonicalize()?;
@@ -113,14 +116,18 @@ impl Contract {
             .find(|m| m.name == name)
             .context("method is absent from the registered contract")
     }
-    pub fn call(&self, root: &Path, name: &str, args: &Value) -> Result<Value> {
-        self.method(name)?;
+    pub(crate) fn verified_source(&self, root: &Path) -> Result<(PathBuf, Vec<u8>)> {
         let file = confined(root, &self.surface.source)?;
         let bytes = bounded(File::open(&file)?, LIMIT)?;
         ensure!(
             digest(&bytes) == self.surface.source_sha256,
             "receiver source changed; review it and run smavgs expose again"
         );
+        Ok((file, bytes))
+    }
+    pub fn call(&self, root: &Path, name: &str, args: &Value) -> Result<Value> {
+        self.method(name)?;
+        let (file, bytes) = self.verified_source(root)?;
         let only: Vec<_> = self.surface.methods.iter().map(|m| &m.name).collect();
         python(
             HOST,
@@ -136,6 +143,8 @@ impl Contract {
         for (name, content) in data.as_object().context("invalid generator output")? {
             let file = crate::common::local_name(name)?;
             write_new(&stage.path().join(file), |f| {
+                let comment = if lang == "python" { "#" } else { "//" };
+                writeln!(f, "{comment} 🐲 {} · {}", crate::CREDIT, crate::CREATOR_URL)?;
                 f.write_all(
                     content
                         .as_str()

@@ -1,6 +1,12 @@
 {
+  "original_smavg": {
+    "bytes": 55414,
+    "history_families": 0,
+    "files_restored_equal": 7,
+    "commit": "45936f7a40bdf55fa76e9806367e1ca63ca31f90"
+  },
   "corpus_commit": "222320e695a95100e3b153f9c2fed0085a547d82",
-  "binary_bytes": 3080700,
+  "binary_bytes": 3100876,
   "platform": "Darwin 25.6.0 x86_64",
   "storage": {
     "files": 7,
@@ -55,7 +61,7 @@
   },
   "cli_version_startup_ms": {
     "samples": 25,
-    "median": 9.782,
-    "p95": 10.448
+    "median": 8.847,
+    "p95": 9.267
   }
 }

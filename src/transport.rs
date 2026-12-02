@@ -62,11 +62,19 @@ async fn status(State(h): State<Host>) -> Response {
 async fn brief(State(h): State<Host>) -> Response {
     json_reply(h.server.catalog())
 }
-async fn dispatch(h: Host, bytes: Vec<u8>, mcp: bool, packed: bool) -> Result<Option<Vec<u8>>> {
+async fn dispatch(
+    h: Host,
+    bytes: Vec<u8>,
+    mcp: bool,
+    packed: bool,
+    compress: bool,
+    transport: &'static str,
+) -> Result<Option<Vec<u8>>> {
     let lease = h.capacity.try_acquire_owned()?;
     let s = h.server;
     tokio::task::spawn_blocking(move || {
         let _lease = lease;
+        let input_bytes = bytes.len();
         let data = if packed {
             bounded(zstd::stream::read::Decoder::new(&bytes[..])?, FRAME as u64)?
         } else {
@@ -76,10 +84,18 @@ async fn dispatch(h: Host, bytes: Vec<u8>, mcp: bool, packed: bool) -> Result<Op
             Ok(v) => s.dispatch(&v, mcp),
             Err(_) => Some(rpc_error(&Value::Null, -32700, "invalid JSON")),
         };
-        reply
-            .map(|v| serde_json::to_vec(&v))
-            .transpose()
-            .map_err(Into::into)
+        let Some(value) = reply else { return Ok(None) };
+        let ok = value.get("error").is_none() && value["result"]["isError"] != true;
+        let raw = serde_json::to_vec(&value)?;
+        let encoded = if compress {
+            zstd::stream::encode_all(&raw[..], 3)?
+        } else {
+            raw
+        };
+        if let Some(path) = &s.ledger {
+            crate::ledger::wire(path, transport, ok, input_bytes, encoded.len())?;
+        }
+        Ok(Some(encoded))
     })
     .await?
 }
@@ -103,19 +119,16 @@ async fn http(h: Host, headers: HeaderMap, body: Bytes, mcp: bool) -> Response {
         .get("accept-encoding")
         .and_then(|h| h.to_str().ok())
         .is_some_and(|s| s.split(',').any(|t| t.trim() == "zstd"));
-    match dispatch(h, body.to_vec(), mcp, packed).await {
-        Ok(Some(bytes)) if compress => match zstd::stream::encode_all(&bytes[..], 3) {
-            Ok(data) => (
-                [
-                    ("content-type", "application/json"),
-                    ("content-encoding", "zstd"),
-                    ("vary", "Accept-Encoding"),
-                ],
-                data,
-            )
-                .into_response(),
-            Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
-        },
+    match dispatch(h, body.to_vec(), mcp, packed, compress, "http").await {
+        Ok(Some(bytes)) if compress => (
+            [
+                ("content-type", "application/json"),
+                ("content-encoding", "zstd"),
+                ("vary", "Accept-Encoding"),
+            ],
+            bytes,
+        )
+            .into_response(),
         Ok(Some(bytes)) => (
             [
                 ("content-type", "application/json"),
@@ -156,15 +169,12 @@ async fn socket_loop(h: Host, mut ws: WebSocket) {
             }
             _ => continue,
         };
-        let Ok(reply) = dispatch(h.clone(), data, false, packed).await else {
+        let Ok(reply) = dispatch(h.clone(), data, false, packed, packed, "websocket").await else {
             break;
         };
         if let Some(body) = reply {
             let reply = if packed {
-                let Ok(data) = zstd::stream::encode_all(&body[..], 3) else {
-                    break;
-                };
-                Message::Binary(data.into())
+                Message::Binary(body.into())
             } else {
                 let Ok(s) = String::from_utf8(body) else {
                     break;

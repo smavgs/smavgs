@@ -17,6 +17,7 @@ use std::{
 
 pub const FRAME: usize = 8 * 1024 * 1024;
 pub struct Server {
+    receiver: crate::worker::Receiver,
     pub root: PathBuf,
     pub index: Index,
     pub module: Option<Contract>,
@@ -59,6 +60,7 @@ impl Server {
         let index = Index::scan(&root)?;
         let module = manifest.map(Contract::load).transpose()?;
         Ok(Self {
+            receiver: Default::default(),
             root,
             index,
             module,
@@ -190,12 +192,13 @@ impl Server {
                         .iter()
                         .find(|x| receiver_id(&x.name) == name)
                         .context("unknown tool")?;
-                    return m.call(&self.root, &e.name, a);
+                    return self.receiver.invoke(m, &self.root, &e.name, a);
                 }
                 match name {
                     "smavgs_catalog" => Ok(self.catalog()),
                     "smavgs_describe" => Ok(serde_json::to_value(m.method(field(a, "method")?)?)?),
-                    "smavgs_call" => m.call(
+                    "smavgs_call" => self.receiver.invoke(
+                        m,
                         &self.root,
                         field(a, "method")?,
                         a.get("arguments").context("missing arguments")?,
@@ -255,7 +258,8 @@ impl Server {
                     }
                     "call" => {
                         let m = self.module.as_ref().context("no module registered")?;
-                        m.call(&self.root, field(p, "method")?, &p["arguments"])
+                        self.receiver
+                            .invoke(m, &self.root, field(p, "method")?, &p["arguments"])
                     }
                     _ => anyhow::bail!("unknown RPC method"),
                 }

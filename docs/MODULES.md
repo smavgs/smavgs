@@ -10,7 +10,7 @@ smavgs clients energy.json --lang node --out node-client
 smavgs clients energy.json --lang python --out python_client
 ~~~
 
-Discovery parses Python source without importing it. `call` executes the selected, trusted Python code in a fresh interpreter. Both generated clients check their embedded contract digest; the receiver checks the source bytes before execution. If the reviewed module changes, generate a new contract and regenerate clients. Imported dependencies follow the receiver’s Python environment and require their own version pins.
+Discovery parses Python source without importing it. `call` executes the selected, trusted Python code in a fresh interpreter. A running MCP or HTTP server starts its interpreter on the first call and keeps it available. Calls to that receiver are serialized, module state persists, and the Rust host rechecks the source SHA-256 on every invocation. If the worker exits during a call, that call fails once. A later request can start a fresh interpreter. Both generated clients check their embedded contract digest; the receiver checks the source bytes before execution. If the reviewed module changes, generate a new contract and regenerate clients. Imported dependencies follow the receiver’s Python environment and require their own version pins.
 
 ~~~js
 import {connect} from './node-client/client.mjs';
@@ -45,4 +45,13 @@ curl -sS http://127.0.0.1:7433/rpc -H 'content-type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"call","params":{"method":"Energy.bill_for","arguments":{"kwh":250}}}'
 ~~~
 
-The server binds the IPv4 loopback interface and accepts same-origin browser requests. Local processes with access to the port can call the registered methods. Choose trusted, bounded receiver functions. HTTP clients can set `Content-Encoding: zstd` for compressed requests and `Accept-Encoding: zstd` for compressed responses. Text remains the default for general-purpose clients. `smavgs ledger ../smavgs-calls.jsonl` summarizes successes, failures, and JSON payload byte counts. Transport framing and compression change the bytes actually transmitted.
+The server binds the IPv4 loopback interface and accepts same-origin browser requests. Local processes with access to the port can call the registered methods. Choose trusted, bounded receiver functions. HTTP clients can set `Content-Encoding: zstd` for compressed requests and `Accept-Encoding: zstd` for compressed responses. Text remains the default for general-purpose clients. `smavgs ledger ../smavgs-calls.jsonl` summarizes successes, failures, and JSON payload byte counts. The separate wire totals count encoded HTTP or WebSocket message bodies, including any negotiated zstd compression. Protocol headers and packet framing are excluded.
+
+## Python without an executable
+
+From a source checkout, a trusted Python application can call the same contract directly. This path uses the standard library and rechecks both digests before executing the receiver. Use it from a single-threaded interpreter or isolate concurrent calls in separate processes.
+
+~~~python
+from runtime.direct import call
+bill = call("energy.json", ".", "Energy.bill_for", {"kwh": 250})
+~~~

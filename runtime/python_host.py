@@ -113,19 +113,20 @@ def convert(value, schema, module, encode=False):
     raise ValueError("value is incompatible with " + t)
 
 
-def handle(payload):
-    source = base64.b64decode(payload["source"], validate=True)
-    methods = analyze(source, payload["only"])
-    if payload["op"] == "analyze":
-        return methods
-    method = next(m for m in methods if m["name"] == payload["method"])
-    path = Path(payload["filename"])
+def prepare(source, methods, path):
     mod = types.ModuleType("_smavgs_receiver")
     mod.__file__ = str(path)
     sys.modules[mod.__name__] = mod
     sys.path.insert(0, str(path.parent))
     with contextlib.redirect_stdout(sys.stderr):
         exec(compile(source, str(path), "exec"), mod.__dict__)
+    return mod, {m["name"]: m for m in methods}
+
+
+def invoke(prepared, payload):
+    mod, methods = prepared
+    method = methods[payload["method"]]
+    with contextlib.redirect_stdout(sys.stderr):
         func = mod
         for part in method["name"].split("."):
             func = getattr(func, part)
@@ -133,12 +134,40 @@ def handle(payload):
         return convert(func(**args), method["returns"], mod, encode=True)
 
 
+def handle(payload):
+    source = base64.b64decode(payload["source"], validate=True)
+    methods = analyze(source, payload["only"])
+    if payload["op"] == "analyze":
+        return methods
+    return invoke(prepare(source, methods, Path(payload["filename"])), payload)
+
+
+def worker(channel):
+    prepared = None
+    for line in sys.stdin:
+        try:
+            request = json.loads(line)
+            if prepared is None:
+                data = base64.b64decode(request["source"], validate=True)
+                prepared = prepare(data, analyze(data, request["only"]), Path(request["filename"]))
+                response = {"ready": True}
+            else:
+                response = {"value": invoke(prepared, request)}
+        except Exception as exc:
+            response = {"error": f"{type(exc).__name__}: {exc}"}
+        channel.write(json.dumps(response, ensure_ascii=True, allow_nan=False) + "\n")
+        channel.flush()
+
+
 if __name__ == "__main__":
     try:
-        # Keep the JSON channel private even when trusted receiver code uses os.write.
+        # Keep the JSON channel private even if an owned receiver writes directly to fd 1.
         channel = os.fdopen(os.dup(1), "w", encoding="utf-8")
         os.dup2(2, 1)
-        json.dump(handle(json.load(sys.stdin)), channel, ensure_ascii=True, allow_nan=False)
+        if sys.argv[1:] == ["--worker"]:
+            worker(channel)
+        else:
+            json.dump(handle(json.load(sys.stdin)), channel, ensure_ascii=True, allow_nan=False)
         channel.close()
     except Exception as exc:
         print(f"{type(exc).__name__}: {exc}", file=sys.stderr)

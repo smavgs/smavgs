@@ -10,3 +10,4 @@ mod history;
 pub mod ledger;
 pub mod server;
 pub mod transport;
+mod worker;

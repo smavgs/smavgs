@@ -14,7 +14,7 @@ On seven public Graftcode rule files, **130,217 original bytes fit into 8,758 ar
 
 ## Try it on your own folder
 
-Build with stable Rust and a C compiler. Archives, context, and MCP file tools run directly in the resulting executable. Python 3.9+ is used for callable Python modules and client generation.
+Choose a prebuilt archive for your OS and processor from [GitHub Releases](https://github.com/smavgs/smavgs/releases), or build with stable Rust and a C compiler. Archives, context, and MCP file tools run directly in the resulting executable. Python 3.9+ is used for callable Python modules and client generation.
 
 ~~~sh
 git clone --recurse-submodules https://github.com/smavgs/smavgs.git
@@ -67,8 +67,10 @@ smavgs call energy.json Energy.bill_for --root . --args '{"kwh":250}'
 | --- | ---: |
 | Seven related public files, logical size | 130,217 B |
 | Smavgs archive, including manifest and verification data | **8,758 B** |
+| Original Smavg on the same seven files | 55,414 B |
 | ZIP / DEFLATE level 9 | 55,081 B |
 | tar.xz / XZ level 6 | 7,944 B |
+| Hosted bill calculation, 10,000 calls, median / p95 | 0.636 / 0.775 ms |
 | One unrelated 15-byte note in its own Smavgs archive | 496 B |
 | 31-method discovery, full catalog → compact list + catalog + one schema | **7,824 → 2,425 B** |
 | One editor’s rules + discovery, before → after exact expansion | **7,542 → 5,936 estimated tokens** |
@@ -77,7 +79,7 @@ A single-editor task gets a different result from a job that reads every editor 
 
 ## Inside the release
 
-The archive codec, integrity checks, context index, MCP dispatcher, loopback server, and ledger are Rust. Typed Python receiver analysis uses the standard-library AST. Generated Node clients ship ESM with TypeScript declarations, and generated Python clients expose dataclasses. The original Smavg CLI, plugins, daemon and Work Mode remain available at a pinned public revision. [Implementation and compatibility notes](docs/FORMAT.md).
+The archive codec, integrity checks, context index, MCP dispatcher, loopback server, and ledger are Rust. The serving kernel runs as an ordinary user-space process. Typed Python receiver analysis uses the standard-library AST. Generated Node clients ship ESM with TypeScript declarations, and generated Python clients expose dataclasses. The original Smavg CLI, plugins, daemon and Work Mode remain available at a pinned public revision. [Implementation and compatibility notes](docs/FORMAT.md).
 
 To run the release checks with stable Rust, Python 3.10+ and Node 22+:
 
