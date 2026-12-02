@@ -1,0 +1,23 @@
+{
+  "gateway": "Graftcode Gateway v1.5.2",
+  "platform": "x86_64-apple-darwin",
+  "distribution_sha256": "df89b662324267aef684e062caadc0e69e9869715113230712a181f3ebd9bc74",
+  "gateway_binary_bytes": 134346784,
+  "model_upload": false,
+  "transport": "Node -> Gateway MCP over HTTP -> Python receiver -> Rust CLI",
+  "idl": "// Graftcode Interface Description Language (IDL)\n// Generated from Unified Graft Model (UGM)\n// Library: smavgs-demo v0.1.0\n// Runtime: Python >=3.9\n// UGM version: 1.0.1\n\npublic type smavgs_demo.SmavgsDemo {\n  public static str brief(int budget);\n}\n\n",
+  "result": {
+    "tool": "brief",
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "\"7 files, 130217 bytes. Search the index for a path, then expand with its SHA-256.\\nmd: 6 files\\nmdc: 1 files\\nrules/Claude/.claude/rules/graftcode-python.md (18485 bytes)\\nrules/Cline/.clinerules/graftcode-python.md (18661 bytes)\\nrules/Continue/.continue/rules/graftcode-python.md (18724 bytes)\\n\""
+        }
+      ],
+      "structuredContent": {
+        "value": "7 files, 130217 bytes. Search the index for a path, then expand with its SHA-256.\nmd: 6 files\nmdc: 1 files\nrules/Claude/.claude/rules/graftcode-python.md (18485 bytes)\nrules/Cline/.clinerules/graftcode-python.md (18661 bytes)\nrules/Continue/.continue/rules/graftcode-python.md (18724 bytes)\n"
+      }
+    }
+  }
+}

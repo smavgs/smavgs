@@ -1,0 +1,35 @@
+name: Rust and integration checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: rustup update stable && rustup default stable
+      - run: rustup component add rustfmt clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - run: python3 scripts/integration.py --bin target/release/smavgs
+      - run: python3 scripts/compatibility.py --bin target/release/smavgs
+      - run: python3 scripts/package.py --bin target/release/smavgs --target "$(rustc -vV | awk '/host/ {print $2}')" --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smavgs-${{ matrix.os }}
+          path: dist/*

@@ -1,0 +1,290 @@
+use anyhow::{ensure, Context, Result};
+use clap::{Args, Parser, Subcommand, ValueEnum};
+use serde_json::{json, Value};
+use smavgs::{
+    archive,
+    common::{bounded, digest},
+    context::{self, Index},
+    contract::{self, Contract},
+    ledger,
+    server::{self, Server},
+    transport, CREATOR_URL, CREDIT,
+};
+use std::{io::Read, path::PathBuf, time::Instant};
+
+#[derive(Parser)]
+#[command(
+    name = "smavgs",
+    version,
+    about = "🐲 Smavgs by Super ii · superii.site · Created by Aegis Wizard (Roman Mataru)",
+    after_help = "Creator: https://x.com/XTeamPal"
+)]
+struct Cli {
+    #[command(subcommand)]
+    cmd: Cmd,
+}
+#[derive(Clone, ValueEnum)]
+enum Discovery {
+    Compact,
+    Full,
+}
+#[derive(Args)]
+struct HostArgs {
+    /// Index this folder. Only these files are available for context expansion.
+    #[arg(long, default_value = ".")]
+    root: PathBuf,
+    /// Explicitly trust a local callable contract.
+    #[arg(long)]
+    module: Option<PathBuf>,
+    #[arg(long, value_enum, default_value = "compact")]
+    discovery: Discovery,
+    /// Optional JSONL call ledger outside the indexed input.
+    #[arg(long)]
+    ledger: Option<PathBuf>,
+}
+impl HostArgs {
+    fn open(self) -> Result<Server> {
+        Server::new(
+            &self.root,
+            self.module.as_deref(),
+            matches!(self.discovery, Discovery::Full),
+            self.ledger,
+        )
+    }
+}
+#[derive(Subcommand)]
+enum Cmd {
+    /// Pack a directory and verify before publishing the archive.
+    #[command(alias = "apply")]
+    Pack {
+        source: PathBuf,
+        #[arg(short, long)]
+        out: PathBuf,
+    },
+    /// Verify manifest, payload, per-file and family checksums.
+    Verify { archive: PathBuf },
+    /// Restore to a new directory.
+    Restore {
+        archive: PathBuf,
+        #[arg(short, long)]
+        out: PathBuf,
+    },
+    /// Retrieve one exact archived file.
+    Extract {
+        archive: PathBuf,
+        member: String,
+        #[arg(short, long)]
+        out: PathBuf,
+    },
+    /// Index a folder for later search and verified expansion.
+    #[command(alias = "scan")]
+    Index {
+        root: PathBuf,
+        #[arg(short, long)]
+        out: PathBuf,
+    },
+    /// Produce a budgeted context map and per-stage size estimates.
+    #[command(alias = "context")]
+    Brief {
+        root: PathBuf,
+        #[arg(long, default_value_t = 256)]
+        budget: u64,
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
+    /// Find paths in a verified index.
+    Search {
+        index: PathBuf,
+        query: String,
+        #[arg(long, default_value_t = 20)]
+        limit: usize,
+    },
+    /// Materialize one original indexed file and verify the digest.
+    Expand {
+        index: PathBuf,
+        path: String,
+        #[arg(long, default_value = ".")]
+        root: PathBuf,
+        #[arg(short, long)]
+        out: PathBuf,
+    },
+    /// Analyze selected Python functions into a pinned, reviewable contract.
+    Expose {
+        source: PathBuf,
+        #[arg(long, default_value = ".")]
+        root: PathBuf,
+        #[arg(long, required = true, value_delimiter = ',')]
+        only: Vec<String>,
+        #[arg(short, long)]
+        out: PathBuf,
+    },
+    /// Return one method schema, or a compact catalog.
+    Describe {
+        contract: PathBuf,
+        method: Option<String>,
+    },
+    /// Call a trusted receiver using a JSON argument object. Use --args - for stdin.
+    Call {
+        contract: PathBuf,
+        method: String,
+        #[arg(long, default_value = "{}")]
+        args: String,
+        #[arg(long, default_value = ".")]
+        root: PathBuf,
+        #[arg(long)]
+        expect_contract: Option<String>,
+        #[arg(long)]
+        ledger: Option<PathBuf>,
+    },
+    /// Emit typed Python or Node.js clients to a new directory.
+    Clients {
+        contract: PathBuf,
+        #[arg(long)]
+        lang: String,
+        #[arg(short, long)]
+        out: PathBuf,
+    },
+    /// Serve MCP over standard input and output.
+    Mcp(HostArgs),
+    /// Run a loopback-only HTTP, WebSocket and MCP service.
+    Serve {
+        #[command(flatten)]
+        host: HostArgs,
+        #[arg(long, default_value_t = 7433)]
+        port: u16,
+    },
+    /// Summarize successful and failed calls in a JSONL ledger.
+    Ledger { path: PathBuf },
+    /// Count exact raw and zstd body bytes for a file.
+    Measure { path: PathBuf },
+    /// Display the project and creator credit.
+    Credits,
+}
+fn emit(value: impl serde::Serialize) -> Result<()> {
+    println!("{}", serde_json::to_string(&value)?);
+    Ok(())
+}
+fn run() -> Result<()> {
+    match Cli::parse().cmd {
+        Cmd::Pack { source, out } => emit(archive::pack(&source, &out)?),
+        Cmd::Verify { archive: path } => emit(archive::verify(&path)?),
+        Cmd::Restore { archive: path, out } => emit(archive::restore(&path, &out)?),
+        Cmd::Extract {
+            archive: path,
+            member,
+            out,
+        } => archive::extract(&path, &member, &out),
+        Cmd::Index { root, out } => {
+            let i = Index::scan(&root)?;
+            i.save(&out)?;
+            emit(json!({"files":i.files.len(),"index_sha256":i.digest}))
+        }
+        Cmd::Brief { root, budget, out } => {
+            let b = Index::scan(&root)?.brief(budget)?;
+            if let Some(out) = out {
+                context::write_brief(&out, &b.text)?;
+            }
+            emit(b)
+        }
+        Cmd::Search {
+            index,
+            query,
+            limit,
+        } => {
+            let i = Index::load(&index)?;
+            let q = query.to_lowercase();
+            emit(
+                i.files
+                    .iter()
+                    .filter(|f| f.path.to_lowercase().contains(&q))
+                    .take(limit)
+                    .collect::<Vec<_>>(),
+            )
+        }
+        Cmd::Expand {
+            index,
+            path,
+            root,
+            out,
+        } => emit(context::expand(&Index::load(&index)?, &root, &path, &out)?),
+        Cmd::Expose {
+            source,
+            root,
+            only,
+            out,
+        } => emit(contract::expose(&root, &source, &only, &out)?),
+        Cmd::Describe { contract, method } => {
+            let m = Contract::load(&contract)?;
+            if let Some(k) = method {
+                emit(m.method(&k)?)
+            } else {
+                emit(
+                    json!({"sha256":m.sha256,"methods":m.surface.methods.iter().map(|m|&m.name).collect::<Vec<_>>()}),
+                )
+            }
+        }
+        Cmd::Call {
+            contract,
+            method,
+            args,
+            root,
+            expect_contract,
+            ledger: path,
+        } => {
+            let m = Contract::load(&contract)?;
+            if let Some(expected) = expect_contract {
+                ensure!(
+                    m.sha256 == expected,
+                    "client and contract pins differ; regenerate the client"
+                )
+            }
+            let data = if args == "-" {
+                bounded(std::io::stdin().lock(), server::FRAME as u64)?
+            } else {
+                args.into_bytes()
+            };
+            let a: Value = serde_json::from_slice(&data).context("invalid JSON arguments")?;
+            let now = Instant::now();
+            let value = m.call(&root, &method, &a);
+            if let Some(p) = path {
+                ledger::record(
+                    &p,
+                    &method,
+                    value.is_ok(),
+                    now.elapsed(),
+                    &a,
+                    value.as_ref().ok(),
+                )?;
+            }
+            emit(value?)
+        }
+        Cmd::Clients {
+            contract,
+            lang,
+            out,
+        } => Contract::load(&contract)?.clients(&lang, &out),
+        Cmd::Mcp(host) => server::stdio(&host.open()?),
+        Cmd::Serve { host, port } => transport::serve(host.open()?, port),
+        Cmd::Ledger { path } => emit(ledger::summarize(&path)?),
+        Cmd::Measure { path } => {
+            let data = bounded(std::fs::File::open(path)?, 64 * 1024 * 1024)?;
+            let packed = zstd::stream::encode_all(&data[..], 3)?;
+            let mut check = Vec::new();
+            zstd::stream::read::Decoder::new(&packed[..])?.read_to_end(&mut check)?;
+            ensure!(check == data, "round-trip mismatch");
+            emit(
+                json!({"raw_bytes":data.len(),"zstd_bytes":packed.len(),"level":3,"sha256":digest(&data)}),
+            )
+        }
+        Cmd::Credits => {
+            println!("🐲 {CREDIT}\n{CREATOR_URL}");
+            Ok(())
+        }
+    }
+}
+fn main() {
+    if let Err(err) = run() {
+        eprintln!("smavgs: {err:#}");
+        std::process::exit(1);
+    }
+}

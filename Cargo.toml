@@ -1,0 +1,36 @@
+[package]
+name = "smavgs"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+authors = ["Aegis Wizard (Roman Mataru)"]
+description = "Local, verifiable archives and compact context for humans and agents."
+repository = "https://github.com/smavgs/smavgs"
+homepage = "https://www.superii.site"
+license-file = "LICENSE"
+
+[dependencies]
+futures-util = { version = "0.3", default-features = false, features = ["sink"] }
+fs2 = "0.4"
+axum = { version = "0.8", default-features = false, features = ["http1","tokio","ws"] }
+tokio = { version = "1", features = ["rt-multi-thread","net","time"] }
+anyhow = "1"
+base64 = "0.22"
+clap = { version = "4.5", features = ["derive"] }
+flate2 = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tempfile = "3"
+walkdir = "2"
+xz2 = { version = "0.1", features = ["static"] }
+zstd = "0.13"
+
+[target.'cfg(any(target_os = "macos", target_os = "linux"))'.dependencies]
+rustix = { version = "1", features = ["fs"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+opt-level = "s"
