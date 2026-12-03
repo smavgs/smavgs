@@ -40,7 +40,7 @@ Download the adjacent `.sha256` file from **Assets** and put it beside its match
 
 ## Run your first check
 
-Paste this one line into Terminal while you are inside the extracted folder.
+On Mac you can double-click **First check.command** in Finder. It runs the check locally and keeps the result visible until you press Return. From Terminal on Mac or Linux, paste this one line while inside the extracted folder.
 
 ~~~sh
 ./smavgs try
@@ -243,7 +243,7 @@ python3 scripts/package.py --bin target/release/smavgs --target "$host" --out di
 python3 scripts/check_bundle.py "dist/smavgs-0.2.0-$host.tar.gz"
 ~~~
 
-The final check extracts and moves the archive, uses a clean home and a PATH without a system Python, runs both archive directions, and calls both MCP servers and a typed Python receiver. [Release build and tests](https://github.com/smavgs/smavgs/actions/workflows/release.yml)
+The final check extracts and moves the archive, uses a clean home and a PATH without a system Python, runs both archive directions, and calls both MCP servers and a typed Python receiver. Add `--original-tests compat/smavg/tests` to run the 100 original Smavg tests with the bundled Python. [Release build and tests](https://github.com/smavgs/smavgs/actions/workflows/release.yml)
 
 </details>
 

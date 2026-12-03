@@ -27,7 +27,9 @@
   <a href="https://www.superii.site/siiwebskill.md">Agent guide</a>
 </p>
 
-[Open the Super ii repository](https://github.com/smavgs/super-ii) · [Read the project README](https://github.com/smavgs/super-ii#readme)
+**[Open the Super ii repository](https://github.com/smavgs/super-ii)** · [Super ii project README](https://github.com/smavgs/super-ii#readme)
+
+Looking for our file tools? **[🐲 Smavg + Smavgs · downloads and first-run guide](https://github.com/smavgs/smavgs/tree/main/guide)**
 
 ## Start here
 

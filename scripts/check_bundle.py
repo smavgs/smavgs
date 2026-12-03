@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import tarfile
@@ -17,7 +18,7 @@ def files(folder):
     return {file.relative_to(folder): digest(file) for file in folder.rglob("*") if file.is_file()}
 
 
-def check(archive, stage):
+def check(archive, stage, original_tests=None):
     expected, filename = Path(str(archive) + ".sha256").read_text().split()
     assert archive.name == filename and digest(archive) == expected
     with tarfile.open(archive) as package:
@@ -67,6 +68,12 @@ def check(archive, stage):
         replies = {row["id"]:row["result"] for row in map(json.loads, run(command, *args, data=wire).splitlines())}
         assert "serverInfo" in replies[1] and tool in [t["name"] for t in replies[2]["tools"]]
         assert not replies[3].get("isError") and replies[3]["content"]
+    starter = kit / ("First check.command" if "apple" in archive.name else "first-check.sh")
+    assert "12 regular files restored byte for byte" in subprocess.check_output(
+        [starter], cwd=home, env={**env, "PATH":os.defpath}, stdin=subprocess.DEVNULL, text=True)
+    if original_tests:
+        subprocess.run([kit / "libexec/python/bin/python3", "-I", "-B", "-m", "unittest", "discover",
+                        "-s", original_tests.resolve()], cwd=home, env={**env, "PATH":os.defpath}, check=True)
     print("SHA-256 verified. Both CLIs and both MCP servers ran from a moved package with no system Python on PATH.")
     print("Both archive directions restored all 12 real files. Exact expansion and the bundled typed receiver passed.")
 
@@ -74,5 +81,7 @@ def check(archive, stage):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
+    parser.add_argument("--original-tests", type=Path, help="run the pinned original Smavg test suite with the bundled interpreter")
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
-        check(parser.parse_args().archive.resolve(), Path(tmp))
+        check(args.archive.resolve(), Path(tmp), args.original_tests)

@@ -30,7 +30,7 @@ jobs:
       - run: python3 scripts/integration.py --bin target/release/smavgs
       - run: python3 scripts/compatibility.py --bin target/release/smavgs
       - run: python3 scripts/package.py --bin target/release/smavgs --target "$(rustc -vV | awk '/host/ {print $2}')" --out dist
-      - run: python3 scripts/check_bundle.py dist/*.tar.gz
+      - run: python3 scripts/check_bundle.py dist/*.tar.gz --original-tests compat/smavg/tests
       - uses: actions/upload-artifact@v4
         with:
           name: package-${{ matrix.os }}
@@ -58,4 +58,4 @@ jobs:
           (cd dist && sha256sum -c ./*.sha256)
           version="$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["package"]["version"])')"
           gh release create "v$version" --target "$GITHUB_SHA" \
-            --title "🐲 Smavgs $version by Super ii" --notes-file docs/RELEASE.md dist/*
+            --title "🐲 Smavg + Smavgs $version by Super ii" --notes-file docs/RELEASE.md dist/*

@@ -1,0 +1,100 @@
+--- a/smavg/workflow_context.py
++++ b/smavg/workflow_context.py
+@@ -16,19 +16,20 @@
+     files: Tuple[Tuple[str, Path], ...]
+ 
+ 
+-def available_workflow_profiles() -> List[Dict[str, object]]:
++def available_workflow_profiles(home: Path | None = None) -> List[Dict[str, object]]:
+     return [
+         {
+             "name": profile.name,
+             "description": profile.description,
+             "files": len(profile.files),
++            "available_files": sum(path.is_file() for _, path in profile.files),
+         }
+-        for profile in _profiles().values()
++        for profile in _profiles(home).values()
+     ]
+ 
+ 
+-def build_workflow_context_report(name: str, budget_tokens: int | None = None) -> Dict[str, object]:
+-    profiles = _profiles()
++def build_workflow_context_report(name: str, budget_tokens: int | None = None, *, home: Path | None = None) -> Dict[str, object]:
++    profiles = _profiles(home)
+     if name not in profiles:
+         known = ", ".join(sorted(profiles))
+         raise ContextError(f"Unknown workflow profile: {name}. Known profiles: {known}")
+@@ -51,8 +52,8 @@
+     return report
+ 
+ 
+-def _profiles() -> Dict[str, WorkflowProfile]:
+-    home = Path.home()
++def _profiles(home: Path | None = None) -> Dict[str, WorkflowProfile]:
++    home = Path.home() if home is None else home
+     codex_skills = home / ".codex" / "skills"
+     kimi_skills = home / ".kimi" / "skills"
+     memories = home / ".codex" / "memories"
+--- a/smavg/surfaces.py
++++ b/smavg/surfaces.py
+@@ -83,7 +83,7 @@
+         config_summaries=config_summaries,
+     )
+     context_groups = [
+-        _build_context_group(spec, run_dir / "contexts", budget_tokens)
++        _build_context_group(spec, run_dir / "contexts", budget_tokens, home)
+         for spec in context_specs
+     ]
+     registry: Dict[str, object] = {
+@@ -311,7 +311,7 @@
+             rel = path.relative_to(root).as_posix()
+             records.append(_skill_record(root_id, surface_type, root, rel, path))
+     records.extend(_plugin_bundle_records(home / ".codex" / "plugins" / "cache"))
+-    records.extend(_workflow_records())
++    records.extend(_workflow_records(home))
+     records.extend(_mcp_config_records(home))
+     records.extend(_smavg_mcp_records())
+     if smavg_repo.exists():
+@@ -403,9 +403,9 @@
+     return cache
+ 
+ 
+-def _workflow_records() -> List[Dict[str, object]]:
++def _workflow_records(home: Path) -> List[Dict[str, object]]:
+     records = []
+-    for profile in available_workflow_profiles():
++    for profile in available_workflow_profiles(home):
+         name = str(profile.get("name", ""))
+         requested = int(profile.get("files", 0))
+         status = "discovered"
+@@ -506,9 +506,9 @@
+                 notes="Exact expansion returns sanitized summaries, not raw config values.",
+             )
+         )
+-    for profile in available_workflow_profiles():
++    for profile in available_workflow_profiles(home):
+         name = str(profile.get("name", ""))
+-        if name:
++        if name and profile["available_files"]:
+             specs.append(ContextGroupSpec(f"workflow-{name}", "workflow", f"Workflow profile: {name}", notes=name))
+     return specs
+ 
+@@ -522,7 +522,7 @@
+     }
+ 
+ 
+-def _build_context_group(spec: ContextGroupSpec, context_dir: Path, budget_tokens: int) -> Dict[str, object]:
++def _build_context_group(spec: ContextGroupSpec, context_dir: Path, budget_tokens: int, home: Path) -> Dict[str, object]:
+     context_dir.mkdir(parents=True, exist_ok=True)
+     slug = _slug(spec.id)
+     context_md = context_dir / f"{slug}.md"
+@@ -540,7 +540,7 @@
+     }
+     try:
+         if spec.type == "workflow":
+-            report = build_workflow_context_report(spec.notes, budget_tokens=budget_tokens)
++            report = build_workflow_context_report(spec.notes, budget_tokens=budget_tokens, home=home)
+         elif spec.file_map is not None:
+             report = build_context_report_from_file_map(
+                 spec.file_map,

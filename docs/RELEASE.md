@@ -9,4 +9,4 @@ Choose one archive under **Assets** for your Mac or GNU/Linux machine. Extract i
 - A real MCP read of one Rust source file used **1,967 tool-result tokens** with a brief, search and exact expansion. Reading all eleven files used **25,307 tokens**. That is **12.87×**, or **92.23% fewer tool-result tokens**.
 - Each platform build extracts and moves its own archive, uses an empty home and a PATH without a system Python, and exercises both CLIs, both MCP servers, exact expansion and a typed function call.
 
-[First-run guide and all four downloads](https://github.com/smavgs/smavgs#download-both-tools) · [Results, baselines and runner](https://github.com/smavgs/smavgs/blob/main/benchmarks/README.md) · [Exact original Smavg repository](https://github.com/aegiswizard/smavg)
+[First-run guide and all four downloads](https://github.com/smavgs/smavgs/tree/main/guide#download-both-tools) · [Results, baselines and runner](https://github.com/smavgs/smavgs/blob/main/benchmarks/README.md) · [Exact original Smavg repository](https://github.com/aegiswizard/smavg)

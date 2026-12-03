@@ -8,7 +8,7 @@ description = "Local, verifiable archives and compact context for humans and age
 repository = "https://github.com/smavgs/smavgs"
 homepage = "https://www.superii.site"
 license-file = "LICENSE"
-readme = ".github/README.md"
+readme = "guide/README.md"
 
 [dependencies]
 futures-util = { version = "0.3", default-features = false, features = ["sink"] }

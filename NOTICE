@@ -23,3 +23,6 @@ The twelve README revisions in examples/super-ii-history are distributed
 under the Super ii license. examples/super-ii-history.json records each commit
 and SHA-256. The green cover artwork uses the official Super ii mark as its
 source. The original brand image is retained in assets/super-ii-logo.png.
+
+The combined kit applies compat/portable-profiles.patch to the original
+workflow inventory for use on a clean system or with a selected home.

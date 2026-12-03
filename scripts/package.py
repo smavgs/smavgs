@@ -84,6 +84,8 @@ def include_original(root):
             continue
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(subprocess.check_output(["git", "show", actual.decode() + ":" + item], cwd=original))
+    subprocess.run(["git", "apply", "--no-index", str(REPO / "compat/portable-profiles.patch")],
+                   cwd=sites[0], env={**os.environ, "GIT_CEILING_DIRECTORIES": str(sites[0].parent)}, check=True)
     for command in ("smavg", "smavg-mcp"):
         (root / command).symlink_to("smavgs")
 
@@ -110,7 +112,7 @@ def build(args):
         root.mkdir()
         copy_file(args.bin, root / "smavgs")
         (root / "smavgs").chmod(0o755)
-        guide = (REPO / ".github/README.md").read_text()
+        guide = (REPO / "guide/README.md").read_text()
         guide = guide.replace("https://raw.githubusercontent.com/smavgs/smavgs/main/assets/", "assets/")
         for folder in ("docs", "benchmarks", "examples"):
             guide = guide.replace(f"https://github.com/smavgs/smavgs/blob/main/{folder}/", folder + "/")
@@ -120,6 +122,10 @@ def build(args):
         for directory in ("licenses", "docs", "assets", "examples", "benchmarks"):
             shutil.copytree(REPO / directory, root / directory,
                             ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"))
+        starter = root / ("First check.command" if "apple" in args.target else "first-check.sh")
+        copy_file(REPO / "runtime/first-check.sh", starter)
+        starter.chmod(0o755)
+        copy_file(REPO / "compat/portable-profiles.patch", root / "compat/portable-profiles.patch")
         include_crates(root, json.loads(metadata))
         include_runtime(root, args.target, args.runtime, stage)
         include_original(root)
