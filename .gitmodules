@@ -1,3 +1,4 @@
 [submodule "compat/smavg"]
 	path = compat/smavg
 	url = https://github.com/aegiswizard/smavg.git
+	update = checkout

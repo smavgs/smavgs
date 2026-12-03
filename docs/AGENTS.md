@@ -2,6 +2,12 @@
 
 The combined download contains both servers. For a first connection, choose the native `smavgs mcp --root PATH` to map and read one project. The original `smavg-mcp` is included for existing Smavg workflows. Register the server your workflow uses. The CLI and both stdio servers work offline.
 
+## One-call scan
+
+Ask the native server for `smavgs_scan` with `{"budget":140}`. It checks its configured root, returns a compact file map and reports native storage, original Smavg verification and counted cl100k_base reading payloads. It uses temporary disk for an archive and restored copy. A client can search for a path and expand it by SHA-256 afterward. The equivalent shell command is `smavgs scan PATH --json`. Select `--expand RELATIVE_PATH` to include an exact text file in the CLI receipt. To retain a v0.2-style index, `smavgs scan PATH --out index.json` and `smavgs index PATH --out index.json` still produce the same file.
+
+A first-time shell agent can follow the versioned installer in the main README. A host can read the combined skill at `share/smavgs/SKILL.md` in the kit. Original Smavg’s separate MCP server, plugin builder and daemon are included. [Combined guide](https://github.com/smavgs/smavgs#choose-how-your-agent-connects)
+
 ## Files
 
 ~~~sh

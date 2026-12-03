@@ -118,6 +118,7 @@ def build(args):
             guide = guide.replace(f"https://github.com/smavgs/smavgs/blob/main/{folder}/", folder + "/")
         for document in ("LICENSE", "NOTICE", "CODE_OF_CONDUCT.md", "CONTRIBUTING.md", "SECURITY.md"):
             guide = guide.replace("https://github.com/smavgs/smavgs/blob/main/" + document, document)
+        guide = guide.replace("https://github.com/smavgs/smavgs/blob/main/runtime/SKILL.md", "share/smavgs/SKILL.md")
         (root / "README.md").write_text(guide)
         for file in ("LICENSE", "NOTICE", "CODE_OF_CONDUCT.md", "CONTRIBUTING.md", "SECURITY.md"):
             copy_file(REPO / file, root / file)
@@ -127,6 +128,7 @@ def build(args):
         starter = root / ("First check.command" if "apple" in args.target else "first-check.sh")
         copy_file(REPO / "runtime/first-check.sh", starter)
         starter.chmod(0o755)
+        copy_file(REPO / "runtime/SKILL.md", root / "share/smavgs/SKILL.md")
         copy_file(REPO / "compat/portable-profiles.patch", root / "compat/portable-profiles.patch")
         include_crates(root, json.loads(metadata))
         include_runtime(root, args.target, args.runtime, stage)

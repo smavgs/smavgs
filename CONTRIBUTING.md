@@ -19,6 +19,8 @@ python3 scripts/compatibility.py --bin target/release/smavgs
 
 For packaging changes, run the full package and clean-install check from the guide. It moves the extracted kit, runs both CLIs and both MCP servers, and checks that each implementation restores the other’s archives. Pass `--original-tests compat/smavg/tests` to include the original test suite.
 
+For changes to external callers, run the real gRPC and Apache Thrift clients and compare the exact returned file with its public fingerprint. The integration guide gives the Graftcode Gateway command and the same workload for all three callers. [Caller checks](docs/INTEGRATIONS.md)
+
 ## Send a pull request
 
 Explain the user-visible change and the checks you ran. For a storage or token claim, include the exact input revision, what you counted, the comparison baseline and the restore or expansion result. Include cases where the output grows. Keep source and generated archive paths separate. [Measurement procedure](benchmarks/README.md)

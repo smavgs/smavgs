@@ -7,8 +7,10 @@ pub mod context;
 pub mod contract;
 mod history;
 pub mod ledger;
+pub mod scan;
 pub mod server;
 pub mod transport;
+pub mod trial;
 mod worker;
 
 /// Locate Python inside a portable distribution, including when launched through a symlink.

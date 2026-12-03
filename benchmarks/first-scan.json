@@ -1,0 +1,69 @@
+{
+  "version": "0.3.0",
+  "input_manifest": "examples/smavg-history.json",
+  "initial_brief": {
+    "schema": "smavgs-scan-v1",
+    "archive": {
+      "files": 4,
+      "logical_bytes": 32341,
+      "archive_bytes": 4731,
+      "sha256": "dd8ed0deaf46c8729904c4c593d5e0e5bb7ad54109a5ab9616ee08b3ce704a29",
+      "verified": true
+    },
+    "storage_bytes": {
+      "before": 32341,
+      "after": 4731,
+      "ratio": 6.835975480870852,
+      "percent_saved": 85.37150984818032
+    },
+    "original_smavg_verified": true,
+    "reading": {
+      "encoding": "cl100k_base",
+      "indexed_files": 4,
+      "counted_text_files": 4,
+      "brief_tokens": 86,
+      "expansion_tokens": 0,
+      "payload_tokens": {
+        "before": 8401,
+        "after": 86,
+        "ratio": 97.68604651162791,
+        "percent_saved": 98.9763123437686
+      },
+      "expansion": null
+    }
+  },
+  "with_latest_readme": {
+    "schema": "smavgs-scan-v1",
+    "archive": {
+      "files": 4,
+      "logical_bytes": 32341,
+      "archive_bytes": 4731,
+      "sha256": "dd8ed0deaf46c8729904c4c593d5e0e5bb7ad54109a5ab9616ee08b3ce704a29",
+      "verified": true
+    },
+    "storage_bytes": {
+      "before": 32341,
+      "after": 4731,
+      "ratio": 6.835975480870852,
+      "percent_saved": 85.37150984818032
+    },
+    "original_smavg_verified": true,
+    "reading": {
+      "encoding": "cl100k_base",
+      "indexed_files": 4,
+      "counted_text_files": 4,
+      "brief_tokens": 86,
+      "expansion_tokens": 2067,
+      "payload_tokens": {
+        "before": 8401,
+        "after": 2153,
+        "ratio": 3.901997213190896,
+        "percent_saved": 74.37209855969527
+      },
+      "expansion": {
+        "path": "04-45936f7a40bd.md",
+        "sha256": "888026e9e860144a201d4aa4413009e6b5e7a6a8537c369cd180d6d4734901fb"
+      }
+    }
+  }
+}

@@ -1,20 +1,20 @@
 {
   "platform": "Darwin x86_64",
   "unit": "microseconds per completed call",
-  "first_smavgs_http_call_us": 332413.227,
+  "first_smavgs_http_call_us": 395023.429,
   "direct_python": {
     "samples": 10000,
-    "p50_us": 0.971,
-    "p95_us": 1.065
+    "p50_us": 0.975,
+    "p95_us": 1.924
   },
   "persistent_python_http": {
     "samples": 10000,
-    "p50_us": 554.465,
-    "p95_us": 898.02
+    "p50_us": 544.127,
+    "p95_us": 850.318
   },
   "smavgs_http_python_receiver": {
     "samples": 10000,
-    "p50_us": 622.472,
-    "p95_us": 730.113
+    "p50_us": 638.983,
+    "p95_us": 816.733
   }
 }

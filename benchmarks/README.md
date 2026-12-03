@@ -1,6 +1,6 @@
 # Reproduce the Smavg + Smavgs measurements
 
-The v0.2.0 runner measures complete files and actual tool replies. Each archive case verifies all paths and bytes after restoration. It also has each bundled implementation read the other’s archive. [Raw measurements](proof.json) · [Runner](../scripts/proof.py) · [Upstream revision hashes](../examples/smavg-history.json)
+The v0.3.0 runner measures complete files and actual tool replies. Each archive case verifies all paths and bytes after restoration. It also has each bundled implementation read the other’s archive. [Raw measurements](proof.json) · [Runner](../scripts/proof.py) · [Upstream revision hashes](../examples/smavg-history.json)
 
 ## Storage
 
@@ -12,9 +12,9 @@ The v0.2.0 runner measures complete files and actual tool replies. Each archive 
 | Input | Files | Original bytes | Original Smavg | Rust Smavgs | ZIP level 9 | tar.xz level 6 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Published Smavg README history | 4 | 32,341 | 14,650 | 4,731 | 13,964 | 3,948 |
-| Smavgs Rust source | 11 | 87,025 | 29,321 | 21,747 | 28,473 | 20,968 |
+| Smavgs Rust source | 11 | 87,025 | 29,320 | 21,747 | 28,473 | 20,968 |
 | Smavgs technical guides | 3 | 8,592 | 5,421 | 4,799 | 4,682 | 4,040 |
-| Original Smavg package initializer | 1 | 62 | 803 | 547 | 184 | 220 |
+| Original Smavg package initializer | 1 | 62 | 804 | 547 | 184 | 220 |
 
 </details>
 
@@ -29,10 +29,14 @@ The three Rust archive savings were **85.37%**, **75.01%** and **44.15%**. On th
 The task locates the Rust function that verifies the receiver source. The eager path opens all 11 files. The guided path requests a 140-token-budget map, searches for `contract.rs` once, then expands the matching file in full using its SHA-256. Every expansion is checked against the original bytes. The runner counts each MCP result’s `content[0].text` using tiktoken 0.12.0 and `cl100k_base`.
 
 - All expansions returned **25,307 tokens**. The map, search and verified file returned **199 + 60 + 1,708 = 1,967 tokens**. That is **12.87×**, or **92.23% fewer tool-result tokens**. A caller with the exact path and fingerprint can skip discovery. Additional searches and expansions increase the total.
-- For a separate 31-method math module, listing every schema used **7,824 compact UTF-8 result bytes**. Compact listing, the catalog and the selected schema used **1,669 + 456 + 300 = 2,425 bytes**, **3.23×** or **69.01% fewer**. The runner called the selected square-root method with 81 and checked the returned 9.
+- For a separate 31-method math module, listing every schema used **8,102 compact UTF-8 result bytes**. Compact listing, the catalog and the selected schema used **1,947 + 456 + 300 = 2,703 bytes**, **3.00×** or **66.64% fewer**. The runner called the selected square-root method with 81 and checked the returned 9.
 - The serialized contract occupied **14,053 bytes**. zstd level 3 produced **1,054 bytes** and the native CLI verified the decoded body, **13.33×** or **92.50% less**. This measures one body before transport headers.
 
 Each percentage has its own denominator. Tool-result counts exclude the rest of a conversation, request framing, model output and provider pricing.
+
+The native scan on the four README revisions counts plain UTF-8 text with embedded `cl100k_base`. It reports both the initial brief and the cost of opening an exact file. The inbound integration receipts count the actual result representation returned by each caller. [Combined scan receipts](first-scan.json) · [Inbound caller receipts](inbound.json) · [Run the gateway checks](../docs/INTEGRATIONS.md)
+
+Version 0.2.0 listed a smaller native tool catalog. Its full versus selected method-discovery comparison was 7,824 → 2,425 MCP result bytes (3.23×, 69.01% fewer). Version 0.3.0 adds the scan tool to both discovery paths. [Earlier receipt](https://github.com/smavgs/smavgs/blob/v0.2.0/benchmarks/proof.json)
 
 ## Reproduce
 
@@ -48,4 +52,4 @@ The default run validates the four included snapshots against their pinned check
 
 ## Local call latency
 
-The release build on one Intel Mac completed 10,000 warm loopback calls to `Energy.calculate_bill`. Its median was **0.622 ms** and its p95 was **0.730 ms**. The first call, including receiver startup, was **332.4 ms**. Direct Python measured 0.971 microseconds median. A persistent plain Python HTTP receiver measured 0.554 ms median. These timings depend on the host and workload. [Latency receipt](latency-macos-intel.json) · [Latency runner](../scripts/latency.py)
+The release build on one Intel Mac completed 10,000 warm loopback calls to `Energy.calculate_bill`. Its median was **0.639 ms** and its p95 was **0.817 ms**. The first call, including receiver startup, was **395.0 ms**. Direct Python measured 0.975 microseconds median. A persistent plain Python HTTP receiver measured 0.544 ms median. These timings depend on the host and workload. [Latency receipt](latency-macos-intel.json) · [Latency runner](../scripts/latency.py)

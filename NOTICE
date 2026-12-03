@@ -29,3 +29,6 @@ workflow inventory for use on a clean system or with a selected home.
 
 The technology illustration and X profile icon use the original project marks.
 Artwork sources, owners and attribution are listed in docs/TECHNOLOGIES.md.
+
+The native scan ships the cl100k_base vocabulary and tiktoken-rs tokenizer.
+See licenses/TOKENIZER.txt and the distribution’s crate notices.

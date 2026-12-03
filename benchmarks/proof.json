@@ -1,5 +1,5 @@
 {
-  "smavgs_version": "smavgs 0.2.0",
+  "smavgs_version": "smavgs 0.3.0",
   "source_corpus_commit": "634cabac3b47465f5ecd7884c59d48675ae1bdfd",
   "original_smavg_history_anchor": "45936f7a40bdf55fa76e9806367e1ca63ca31f90",
   "readme_inputs": [
@@ -42,7 +42,7 @@
       "logical_bytes": 87025,
       "smavgs_bytes": 21747,
       "archive_sha256": "e551fb1dc94779b65dcdb3787ee7301468c0d4027edff563c5e55ea400820a0b",
-      "classic_archive_bytes": 29321,
+      "classic_archive_bytes": 29320,
       "cross_restores_verified": 2,
       "zip_deflate9_bytes": 28473,
       "tar_xz6_bytes": 20968,
@@ -77,11 +77,11 @@
   },
   "discovery": {
     "methods": 31,
-    "full_list_bytes": 7824,
-    "compact_list_bytes": 1669,
+    "full_list_bytes": 8102,
+    "compact_list_bytes": 1947,
     "catalog_bytes": 456,
     "one_schema_bytes": 300,
-    "compact_total_bytes": 2425,
+    "compact_total_bytes": 2703,
     "call_result": 9.0,
     "contract_body": {
       "level": 3,
@@ -89,15 +89,15 @@
       "sha256": "a36d644ee8ae55e0530cc1758b6af61f989a2502b5285cdefc4940790c867687",
       "zstd_bytes": 1054
     },
-    "before_divided_by_after": 3.2264,
-    "percent_saved": 69.0056
+    "before_divided_by_after": 2.9974,
+    "percent_saved": 66.6379
   },
   "small_file": {
     "files_verified": 1,
     "logical_bytes": 62,
     "smavgs_bytes": 547,
     "archive_sha256": "19c9c84525db75b1c24ee32b5dffca149e4d53f558a26069ced56db99e3ba45e",
-    "classic_archive_bytes": 803,
+    "classic_archive_bytes": 804,
     "cross_restores_verified": 2,
     "zip_deflate9_bytes": 184,
     "tar_xz6_bytes": 220,

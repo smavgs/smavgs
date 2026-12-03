@@ -30,6 +30,18 @@ jobs:
       - run: python3 scripts/compatibility.py --bin target/release/smavgs
       - run: python3 scripts/package.py --bin target/release/smavgs --target "$(rustc -vV | awk '/host/ {print $2}')" --out dist
       - run: python3 scripts/check_bundle.py dist/*.tar.gz --original-tests compat/smavg/tests
+      - name: Verify generated gRPC and Apache Thrift callers
+        if: matrix.os == 'ubuntu-24.04'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y thrift-compiler
+          python3 -m venv "$RUNNER_TEMP/callers"
+          "$RUNNER_TEMP/callers/bin/pip" install -r examples/integrations/requirements.txt
+          archive=$(echo dist/*.tar.gz)
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          kit="$RUNNER_TEMP/$(basename "$archive" .tar.gz)"
+          for api in grpc thrift; do
+            "$RUNNER_TEMP/callers/bin/python" examples/integrations/check.py "$api" --bin "$kit/smavgs"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: smavgs-${{ matrix.os }}

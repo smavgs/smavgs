@@ -182,14 +182,14 @@ def module_test(binary, tmp):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--bin", "--binary", dest="binary", default="smavgs", help="combined v0.2.0 executable")
+    parser.add_argument("--bin", "--binary", dest="binary", default="smavgs", help="combined v0.3.0 executable")
     parser.add_argument("--fetch", action="store_true", help="fetch the same pinned history directly from upstream")
     parser.add_argument("--checkout", type=Path, default=Path.cwd(), help="Smavgs clone containing v0.1.0")
     args = parser.parse_args()
     binary = str(Path(shutil.which(args.binary) or args.binary).resolve(strict=True))
     release = subprocess.check_output([binary, "--version"], text=True).strip()
-    if release != "smavgs 0.2.0":
-        parser.error("this comparison uses the combined Smavgs v0.2.0 download")
+    if release != "smavgs 0.3.0":
+        parser.error("this comparison uses the combined Smavgs v0.3.0 download")
     classic = str(Path(binary).with_name("smavg"))
     names = [f"{i:02d}-{commit[:12]}.md" for i, commit in enumerate(HISTORY, 1)]
     if args.fetch:

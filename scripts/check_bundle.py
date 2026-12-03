@@ -32,7 +32,7 @@ def check(archive, stage, original_tests=None):
         return subprocess.check_output([kit / command, *map(str, args)], cwd=home, env=env, text=True, input=data)
     def native(*args):
         return json.loads(run("smavgs", *args))
-    assert "smavgs 0.2.0" == run("smavgs", "--version").strip()
+    assert "smavgs 0.3.0" == run("smavgs", "--version").strip()
     assert "work" in run("smavg", "--help")
     assert run("smavg", "--help") == run("smavgs", "classic", "--help")
     credits = run("smavgs", "credits")
@@ -43,6 +43,29 @@ def check(archive, stage, original_tests=None):
     inputs = files(sample)
     assert len(inputs) == 4 and sum(p.stat().st_size for p in sample.iterdir()) == 32341
     assert "4 regular files restored byte for byte" in run("smavgs", "try")
+    assert (kit / "share/smavgs/SKILL.md").is_file()
+    target = "04-45936f7a40bd.md"
+    scan = native("scan", sample, "--expand", target, "--json")
+    assert scan["schema"] == "smavgs-scan-v1" and scan["original_smavg_verified"]
+    assert scan["archive"]["verified"] and scan["archive"]["archive_bytes"] == 4731
+    reading = scan["reading"]
+    assert reading["payload_tokens"]["before"] == 8401 and reading["payload_tokens"]["after"] == 2153
+    assert reading["brief_tokens"] == 86 and reading["expansion_tokens"] == 2067
+    assert reading["expansion"]["text"].encode() == (sample / target).read_bytes()
+    assert reading["expansion"]["sha256"] == digest(sample / target)
+    old_index = home / "old index.json"
+    new_index = home / "new index.json"
+    assert native("scan", sample, "--out", old_index) == native("index", sample, "--out", new_index)
+    assert old_index.read_bytes() == new_index.read_bytes()
+    plugin = home / "plugin"
+    run("smavg", "plugin", "build", "--out-dir", plugin, "--smavg-command", kit / "smavg",
+        "--python", kit / "libexec/python/bin/python3")
+    verified_plugin = json.loads(run("smavg", "plugin", "verify", "--path", plugin, "--json"))
+    assert verified_plugin["pass"] == verified_plugin["total"] == 11
+    daemon = home / "daemon"
+    cycle = json.loads(run("smavg", "daemon", "once", "--root", sample, "--daemon-dir", daemon,
+                           "--max-depth", "0", "--max-dirs", "2", "--no-surfaces", "--no-workflows", "--json"))
+    assert Path(cycle["root"]).resolve() == sample.resolve() and (daemon / "state.json").is_file()
     tiny = home / "tiny notes"
     tiny.mkdir()
     (tiny / "note.txt").write_bytes(b"my note\n")
@@ -61,7 +84,7 @@ def check(archive, stage, original_tests=None):
     contract = home / "contract.json"
     native("expose", kit / "examples/energy.py", "--root", kit / "examples", "--only", "Energy.bill_for", "--out", contract)
     assert native("call", contract, "Energy.bill_for", "--root", kit / "examples", "--args", '{"kwh":250}') == {"kwh":250.0, "total":60.0}
-    for command, args, tool in (("smavgs", ["mcp", "--root", str(sample)], "smavgs_brief"),
+    for command, args, tool in (("smavgs", ["mcp", "--root", str(sample)], "smavgs_scan"),
                                 ("smavg-mcp", [], "smavg_workflows")):
         messages = [{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"bundle-check","version":"1"}}},
                     {"jsonrpc":"2.0","method":"notifications/initialized"},
@@ -71,6 +94,9 @@ def check(archive, stage, original_tests=None):
         replies = {row["id"]:row["result"] for row in map(json.loads, run(command, *args, data=wire).splitlines())}
         assert "serverInfo" in replies[1] and tool in [t["name"] for t in replies[2]["tools"]]
         assert not replies[3].get("isError") and replies[3]["content"]
+        if tool == "smavgs_scan":
+            result = json.loads(replies[3]["content"][0]["text"])
+            assert result["original_smavg_verified"] and result["reading"]["payload_tokens"]["after"] == 86
     starter = kit / ("First check.command" if "apple" in archive.name else "first-check.sh")
     assert "4 regular files restored byte for byte" in subprocess.check_output(
         [starter], cwd=home, env={**env, "PATH":os.defpath}, stdin=subprocess.DEVNULL, text=True)

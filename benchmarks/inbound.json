@@ -1,0 +1,91 @@
+{
+  "version": "0.3.0",
+  "input_manifest": "examples/smavg-history.json",
+  "graftcode_gateway": "1.5.2",
+  "grpcio": "1.76.0",
+  "apache_thrift": "0.22.0",
+  "tiktoken": "0.12.0",
+  "routes": [
+    {
+      "transport": "graftcode",
+      "tokenizer": "cl100k_base",
+      "target": "04-45936f7a40bd.md",
+      "target_sha256": "888026e9e860144a201d4aa4413009e6b5e7a6a8537c369cd180d6d4734901fb",
+      "counted_representation": "complete compact JSON MCP result including structuredContent",
+      "eager_call_tokens": [
+        6049,
+        5343,
+        5347,
+        5445
+      ],
+      "guided_call_tokens": {
+        "scan": 689,
+        "search": 181,
+        "expand": 5445
+      },
+      "before_tokens": 22184,
+      "after_tokens": 6315,
+      "ratio": 3.5129,
+      "percent_saved": 71.5335,
+      "verified_eager_expansions": 4,
+      "verified_guided_expansions": 1,
+      "archive_bytes": 4731,
+      "original_bytes": 32341,
+      "original_smavg_verified": true
+    },
+    {
+      "transport": "grpc",
+      "tokenizer": "cl100k_base",
+      "target": "04-45936f7a40bd.md",
+      "target_sha256": "888026e9e860144a201d4aa4413009e6b5e7a6a8537c369cd180d6d4734901fb",
+      "counted_representation": "returned UTF-8 text field",
+      "eager_call_tokens": [
+        2610,
+        2330,
+        2332,
+        2374
+      ],
+      "guided_call_tokens": {
+        "scan": 282,
+        "search": 69,
+        "expand": 2374
+      },
+      "before_tokens": 9646,
+      "after_tokens": 2725,
+      "ratio": 3.5398,
+      "percent_saved": 71.7499,
+      "verified_eager_expansions": 4,
+      "verified_guided_expansions": 1,
+      "archive_bytes": 4731,
+      "original_bytes": 32341,
+      "original_smavg_verified": true
+    },
+    {
+      "transport": "thrift",
+      "tokenizer": "cl100k_base",
+      "target": "04-45936f7a40bd.md",
+      "target_sha256": "888026e9e860144a201d4aa4413009e6b5e7a6a8537c369cd180d6d4734901fb",
+      "counted_representation": "returned UTF-8 text field",
+      "eager_call_tokens": [
+        2610,
+        2330,
+        2332,
+        2374
+      ],
+      "guided_call_tokens": {
+        "scan": 282,
+        "search": 69,
+        "expand": 2374
+      },
+      "before_tokens": 9646,
+      "after_tokens": 2725,
+      "ratio": 3.5398,
+      "percent_saved": 71.7499,
+      "verified_eager_expansions": 4,
+      "verified_guided_expansions": 1,
+      "archive_bytes": 4731,
+      "original_bytes": 32341,
+      "original_smavg_verified": true
+    }
+  ]
+}

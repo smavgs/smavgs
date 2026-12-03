@@ -22,3 +22,5 @@ The Rust Foundation owns the Rust and Cargo artwork and publishes it under Creat
 The cover shows the original Super ii mark. The X icon at the end of the guide links to Avi’s profile and comes from the official X brand download. [Super ii mark](https://github.com/smavgs/super-ii/blob/main/public/brand/super-ii-logo.png) · [X brand toolkit](https://about.x.com/en/who-we-are/brand-toolkit)
 
 The Rust dependency list, original Python store and build workflow show where the technologies appear in the project. [Rust dependencies](../Cargo.toml) · [Original SQLite store](https://github.com/aegiswizard/smavg/blob/45936f7a40bdf55fa76e9806367e1ca63ca31f90/src/smavg/store.py) · [Native release builds](https://github.com/smavgs/smavgs/actions/workflows/release.yml)
+
+The native scan uses tiktoken-rs with embedded cl100k_base data. The optional integration checks exercise Graftcode Gateway, gRPC and Apache Thrift as callers. [Tokenizer notices](../licenses/TOKENIZER.txt) · [Integration guide](INTEGRATIONS.md)

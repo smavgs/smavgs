@@ -1,5 +1,3 @@
-mod trial;
-
 use anyhow::{ensure, Context, Result};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use serde_json::{json, Value};
@@ -8,9 +6,9 @@ use smavgs::{
     common::{bounded, digest},
     context::{self, Index},
     contract::{self, Contract},
-    ledger,
+    ledger, scan,
     server::{self, Server},
-    transport, CREATOR_URL, CREDIT,
+    transport, trial, CREATOR_URL, CREDIT,
 };
 use std::{io::Read, path::PathBuf, time::Instant};
 
@@ -87,11 +85,26 @@ enum Cmd {
         out: PathBuf,
     },
     /// Index a folder for later search and verified expansion.
-    #[command(alias = "scan")]
     Index {
         root: PathBuf,
         #[arg(short, long)]
         out: PathBuf,
+    },
+    /// Verify a round trip and count the text tokens in a brief and optional exact expansion.
+    Scan {
+        /// Folder to check. With no folder, use the four included Smavg README revisions.
+        root: Option<PathBuf>,
+        #[arg(long, default_value_t = 140)]
+        budget: u64,
+        /// Include one indexed UTF-8 file, identified by its relative path.
+        #[arg(long)]
+        expand: Option<String>,
+        /// Print a structured receipt and the text it counts.
+        #[arg(long)]
+        json: bool,
+        /// Write only the original index, as in versions before 0.3.
+        #[arg(short, long, conflicts_with_all = ["expand", "json", "budget"])]
+        out: Option<PathBuf>,
     },
     /// Produce a budgeted context map and per-stage size estimates.
     #[command(alias = "context")]
@@ -190,6 +203,11 @@ fn classic(module: &str, args: impl IntoIterator<Item = std::ffi::OsString>) -> 
 fn classic(_: &str, _: impl IntoIterator<Item = std::ffi::OsString>) -> Result<()> {
     anyhow::bail!("the combined release supports macOS and Linux")
 }
+fn write_index(root: &std::path::Path, out: &std::path::Path) -> Result<()> {
+    let index = Index::scan(root)?;
+    index.save(out)?;
+    emit(json!({"files":index.files.len(),"index_sha256":index.digest}))
+}
 fn run() -> Result<()> {
     let mut args = std::env::args_os();
     let invoked_as = args.next().map(PathBuf::from).unwrap_or_default();
@@ -200,6 +218,25 @@ fn run() -> Result<()> {
     }
     match Cli::parse().cmd {
         Cmd::Try { source } => trial::run(source),
+        Cmd::Scan {
+            root,
+            budget,
+            expand,
+            json,
+            out,
+        } => {
+            let source = trial::source_path(root)?;
+            if let Some(output) = out {
+                return write_index(&source, &output);
+            }
+            let receipt = scan::measure(&source, budget, expand.as_deref())?;
+            if json {
+                emit(receipt)
+            } else {
+                receipt.print();
+                Ok(())
+            }
+        }
         Cmd::Classic { args } => classic("smavg.cli", args),
         Cmd::Pack { source, out } => emit(archive::pack(&source, &out)?),
         Cmd::Verify { archive: path } => emit(archive::verify(&path)?),
@@ -209,11 +246,7 @@ fn run() -> Result<()> {
             member,
             out,
         } => archive::extract(&path, &member, &out),
-        Cmd::Index { root, out } => {
-            let i = Index::scan(&root)?;
-            i.save(&out)?;
-            emit(json!({"files":i.files.len(),"index_sha256":i.digest}))
-        }
+        Cmd::Index { root, out } => write_index(&root, &out),
         Cmd::Brief { root, budget, out } => {
             let b = Index::scan(&root)?.brief(budget)?;
             if let Some(out) = out {

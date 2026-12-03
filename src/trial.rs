@@ -1,6 +1,6 @@
 //! A first run on the published history or on a user's own directory.
+use crate::{archive, common::hash_reader};
 use anyhow::{ensure, Context, Result};
-use smavgs::{archive, common::hash_reader};
 use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::path::{Path, PathBuf};
@@ -31,8 +31,8 @@ fn contents(root: &Path) -> Result<BTreeMap<PathBuf, Entry>> {
     Ok(files)
 }
 
-pub fn run(source: Option<PathBuf>) -> Result<()> {
-    let source = match source {
+pub fn source_path(source: Option<PathBuf>) -> Result<PathBuf> {
+    let path = match source {
         Some(path) => path,
         None => std::env::current_exe()?
             .canonicalize()?
@@ -40,17 +40,39 @@ pub fn run(source: Option<PathBuf>) -> Result<()> {
             .context("cannot locate the distribution folder")?
             .join("examples/smavg-history"),
     };
-    ensure!(source.is_dir(), "choose a folder with 'smavgs try PATH', or extract the complete download for the included Smavg history");
+    ensure!(
+        path.is_dir(),
+        "choose a project folder or extract the complete kit for the bundled example"
+    );
+    Ok(path)
+}
+
+pub(crate) struct Restored {
+    pub scratch: tempfile::TempDir,
+    pub stats: archive::Stats,
+}
+
+pub(crate) fn verify_folder(source: &Path) -> Result<Restored> {
     let scratch = tempfile::tempdir()?;
     let output = scratch.path().join("verified.smavg");
     let restored = scratch.path().join("restored");
-    archive::pack(&source, &output)?;
+    archive::pack(source, &output)?;
     let report = archive::verify(&output)?;
     archive::restore(&output, &restored)?;
     ensure!(
-        contents(&source)? == contents(&restored)?,
+        contents(source)? == contents(&restored)?,
         "source and restored contents differ"
     );
+    Ok(Restored {
+        scratch,
+        stats: report,
+    })
+}
+
+pub fn run(source: Option<PathBuf>) -> Result<()> {
+    let source = source_path(source)?;
+    let trial = verify_folder(&source)?;
+    let report = trial.stats;
     println!("Folder: {}", source.display());
     println!(
         "Original: {} bytes\nArchive:  {} bytes",

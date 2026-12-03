@@ -88,6 +88,11 @@ impl Server {
                 ),
             ),
             tool(
+                "smavgs_scan",
+                "Verify the selected folder and count its initial reading payload. Uses temporary disk space.",
+                obj(json!({"budget":{"type":"integer","minimum":64,"maximum":8192}}), &[]),
+            ),
+            tool(
                 "smavgs_search",
                 "Find indexed paths by substring. Each result includes a source hash.",
                 obj(
@@ -146,6 +151,12 @@ impl Server {
             "smavgs_brief" => {
                 let b = integer(a, "budget", 256, 64, 8192)?;
                 Ok(serde_json::to_value(self.index.brief(b)?)?)
+            }
+            "smavgs_scan" => {
+                let budget = integer(a, "budget", 140, 64, 8192)?;
+                Ok(serde_json::to_value(crate::scan::measure(
+                    &self.root, budget, None,
+                )?)?)
             }
             "smavgs_search" => {
                 let query = field(a, "query")?.to_lowercase();
