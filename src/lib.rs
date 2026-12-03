@@ -11,3 +11,10 @@ pub mod ledger;
 pub mod server;
 pub mod transport;
 mod worker;
+
+/// Locate Python inside a portable distribution, including when launched through a symlink.
+pub fn bundled_python() -> Option<std::path::PathBuf> {
+    let executable = std::env::current_exe().ok()?.canonicalize().ok()?;
+    let python = executable.parent()?.join("libexec/python/bin/python3");
+    python.is_file().then_some(python)
+}

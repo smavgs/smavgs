@@ -1,0 +1,260 @@
+<h1 align="center">🐲 Smavg + Smavgs</h1>
+
+<p align="center"><img src="https://raw.githubusercontent.com/smavgs/smavgs/main/assets/smavg-and-smavgs.png" alt="Smavg and Smavgs by Super ii. Pack a folder, restore exact files, or give an agent a shorter reading list." width="100%"></p>
+
+**Smavgs by Super ii · [superii.site](https://www.superii.site) · Created by [Aegis Wizard (Roman Mataru)](https://x.com/XTeamPal)**
+
+**One download gives you both tools.** Use `smavgs` to see how much space a folder actually saves, build an archive or give an AI agent just the files it needs. Use `smavg` for the original Work Mode, snapshots, store, daemon and plugins. Both read the same `.smavg` archive format. The Python runtime and the two agent servers come in the box.
+
+On **12 published revisions of the Super ii README**, the Rust command stored **133,029 bytes in 9,888 bytes**. That is **13.45× compression and 92.57% less storage**. The download includes those exact 12 files so you can repeat the measurement offline.
+
+[Download both tools](#download-both-tools) · [Run your first check](#run-your-first-check) · [Try your own folder](#measure-your-own-folder) · [Connect an agent](#connect-an-agent) · [See the results](#measured-results)
+
+## Download both tools
+
+**1. Choose your computer.** Open **Apple menu → About This Mac** and look for **Chip** or **Processor**. On Linux, open Terminal and type `uname -m`. Choose one link.
+
+- **Mac with an Apple M-series chip** · [Download for Apple silicon](https://github.com/smavgs/smavgs/releases/download/v0.2.0/smavgs-0.2.0-aarch64-apple-darwin.tar.gz)
+- **Mac with an Intel processor** · [Download for Intel Mac](https://github.com/smavgs/smavgs/releases/download/v0.2.0/smavgs-0.2.0-x86_64-apple-darwin.tar.gz)
+- **GNU/Linux showing `x86_64`** · [Download for Intel or AMD](https://github.com/smavgs/smavgs/releases/download/v0.2.0/smavgs-0.2.0-x86_64-unknown-linux-gnu.tar.gz)
+- **GNU/Linux showing `aarch64`** · [Download for ARM64](https://github.com/smavgs/smavgs/releases/download/v0.2.0/smavgs-0.2.0-aarch64-unknown-linux-gnu.tar.gz)
+
+The package includes Rust Smavgs, original Smavg, CPython, the history files, an offline README and license notices. You can use the file tools without an account, an API key, a compiler or a separate Python install. GitHub’s **Assets** list shows each download’s size and matching checksum. [Release and checksums](https://github.com/smavgs/smavgs/releases/tag/v0.2.0)
+
+**2. Extract it.** On Mac, double-click the downloaded `.tar.gz` in Finder. On Linux, right-click it and choose **Extract Here**. Some browsers extract downloads automatically. Look inside the resulting folder for `smavgs`, `smavg`, `smavg-mcp` and `libexec`. Keep the folder together when moving it.
+
+**3. Open Terminal in that folder.** On Mac, open Terminal, type `cd ` including its space, drag the extracted folder into the window, and press Return. On Linux, use **Open in Terminal** from the folder. Copy one command at a time and press Return. The `./` at the beginning runs the copy in this folder.
+
+~~~sh
+./smavgs --version
+~~~
+
+You should see `smavgs 0.2.0`. To see the original commands in the same download, type `./smavg --help`. Typing `./smavgs classic --help` opens the same help through the Rust executable.
+
+<details>
+<summary>Verify the download before opening it</summary>
+
+Download the adjacent `.sha256` file from **Assets** and put it beside its matching archive. Open Terminal in that download folder. Type `shasum -a 256 -c ` on Mac or `sha256sum -c ` on Linux, followed by the exact name of the checksum file. You can drag the checksum file into Terminal after the space. A valid pair prints the archive name followed by `OK`. If verification fails, download both files for the same platform and version again.
+
+</details>
+
+## Run your first check
+
+Paste this one line into Terminal while you are inside the extracted folder.
+
+~~~sh
+./smavgs try
+~~~
+
+The command reads the 12 included Super ii revisions, creates a temporary archive, verifies its checksums, restores it, and compares every restored file with the input. It prints the numbers it just measured. Its temporary files are cleaned up when it finishes. The middle lines on our Intel Mac read as follows.
+
+~~~text
+Original: 133029 bytes
+Archive:  9888 bytes
+Storage: 13.45x compression, 92.57% saved.
+Verified: 12 regular files restored byte for byte. Paths and link targets match.
+~~~
+
+“Original” is the sum of the input file sizes. “Archive” includes everything Smavgs needs to restore those files, including the manifest. Both tools are installed together. **One archive is enough** to pass files between them. [Inspect the 12 upstream revisions and file fingerprints](https://github.com/smavgs/smavgs/blob/main/examples/super-ii-history.json)
+
+![Use Smavgs to measure a folder or read one indexed file. Use original Smavg to keep a work session.](https://raw.githubusercontent.com/smavgs/smavgs/main/assets/choose-a-command.png)
+
+## Measure your own folder
+
+Start with a folder of ordinary files you recognize. On Mac, type `./smavgs try ` with its trailing space, drag that folder into Terminal, and press Return. On Linux, type the command followed by the quoted folder path. For a second copyable check that uses the files already on your computer, run this from the extracted package.
+
+~~~sh
+./smavgs try ./docs
+~~~
+
+Look for **Storage** and **Verified**. Similar revisions often compress well. A tiny file or a folder of compressed photos can grow once the archive includes checksums and filenames. The command reports that growth. Give it space for a temporary archive and a restored copy.
+
+## Keep an archive and open it with either command
+
+Stay in the extracted folder. This exercise writes to a fresh temporary workspace. Keep the same Terminal window open so it remembers the variable `scratch`. If you want to save an archive permanently, copy the verified `.smavg` file to a folder you keep.
+
+**1. Make a workspace and create an archive.**
+
+~~~sh
+scratch=$(mktemp -d)
+./smavgs pack ./examples/super-ii-history --out "$scratch/history.smavg"
+~~~
+
+**2. Have original Smavg verify and restore the Rust archive.**
+
+~~~sh
+./smavg verify "$scratch/history.smavg"
+./smavg restore "$scratch/history.smavg" "$scratch/restored"
+diff -qr ./examples/super-ii-history "$scratch/restored" && printf 'All 12 files match.\n'
+~~~
+
+The final line prints **All 12 files match.** after the comparison succeeds. Your originals are still in `examples/super-ii-history`. To see a human-readable archive report and the folder containing the files you created, run these commands.
+
+~~~sh
+./smavg report "$scratch/history.smavg"
+printf 'Your files are in %s\n' "$scratch"
+~~~
+
+**3. Try the other direction.** The original command writes a second archive. Rust verifies and restores it. Notice that the Rust restore command uses `--out`.
+
+~~~sh
+./smavg pack ./examples/super-ii-history --out "$scratch/classic.smavg"
+./smavgs verify "$scratch/classic.smavg"
+./smavgs restore "$scratch/classic.smavg" --out "$scratch/from-classic"
+diff -qr ./examples/super-ii-history "$scratch/from-classic" && printf 'Both tools restored the same files.\n'
+~~~
+
+To keep a single file from an archive, use its path inside the archive. The file below is the earliest revision in the included set.
+
+~~~sh
+./smavgs extract "$scratch/history.smavg" 01-546f158a3c39.md --out "$scratch/one-readme.md"
+~~~
+
+## Give an agent one exact file
+
+An agent often needs one answer from a project. A **brief** is a short map of its files. An **index** records paths and fingerprints for later use. **Search** finds a filename. **Expand** checks the file against that fingerprint and writes its exact bytes. The original source folder must still be available for expansion.
+
+Paste this block from the package folder. It creates its own workspace, indexes the included revision history and finds the earliest README by filename.
+
+~~~sh
+reading=$(mktemp -d)
+./smavgs brief ./examples/super-ii-history --budget 140 --out "$reading/map.md"
+cat "$reading/map.md"
+./smavgs index ./examples/super-ii-history --out "$reading/index.json"
+./smavgs search "$reading/index.json" 546f158a --limit 1
+./smavgs expand "$reading/index.json" 01-546f158a3c39.md --root ./examples/super-ii-history --out "$reading/exact.md"
+cmp ./examples/super-ii-history/01-546f158a3c39.md "$reading/exact.md" && printf 'Exact file verified.\n'
+~~~
+
+You should see the matching path and SHA-256 in the search result, followed by **Exact file verified.** If a source changes after indexing, build a fresh index to read the new version. Keep the index and output outside the input folder.
+
+## Connect an agent
+
+**With a shell-capable agent**, give it the absolute paths to the binary and the folder it can read. From the package folder, print the paths for this exercise.
+
+~~~sh
+printf 'Program: %s/smavgs\nFolder: %s/examples/super-ii-history\n' "$PWD" "$PWD"
+~~~
+
+Paste those paths into your agent together with this request.
+
+> Use the Smavgs program to make a short map of this folder. Find the file with 546f158a in its name, expand that file using the recorded fingerprint, and tell me its first heading.
+
+**With an MCP-compatible agent**, open its local server configuration and register the command below. MCP stands for Model Context Protocol. Replace the two sample paths with the two actual paths printed above, save, and reconnect the client. The second path limits the native file tools to the chosen project. Configuration locations and permissions depend on the client.
+
+~~~json
+{
+  "mcpServers": {
+    "smavgs": {
+      "command": "/absolute/path/to/smavgs",
+      "args": ["mcp", "--root", "/absolute/path/to/your/folder"]
+    }
+  }
+}
+~~~
+
+A connected client can call `smavgs_brief`, `smavgs_search` and `smavgs_expand`. Expansion takes the path and SHA-256 from search. For an existing original Smavg agent workflow, select the **`smavg-mcp`** executable alongside `smavgs`, with no arguments. It exposes the original workflow and storage tools. Both servers are in the download. [Shell, JSON, TOML and localhost setup](https://github.com/smavgs/smavgs/blob/main/docs/AGENTS.md)
+
+## Use original Smavg Work Mode
+
+Work Mode keeps a receipt of what Smavg supplied to a task. This example uses its own temporary records and prints the paths so you can inspect them. Run it from the extracted folder.
+
+~~~sh
+session_dir=$(mktemp -d)
+./smavg work start --source ./examples/super-ii-history --task "Read the earliest Super ii README" --id first-read --budget 240 --work-dir "$session_dir/work" --tasks-dir "$session_dir/tasks"
+./smavg work expand 01-546f158a3c39.md --work-id first-read --work-dir "$session_dir/work" --out "$session_dir/earliest.md"
+cmp ./examples/super-ii-history/01-546f158a3c39.md "$session_dir/earliest.md" && printf 'Work Mode retrieved the original bytes.\n'
+./smavg work end --work-id first-read --work-dir "$session_dir/work" --ledger "$session_dir/benefits.jsonl" --out "$session_dir/report.md"
+cat "$session_dir/report.md"
+~~~
+
+Read the final report for this session’s setup and expansion estimates. Your agent’s full conversation and the provider’s billing are separate measurements. The original offline user manual, CLI reference, MCP guide and plugin instructions ship in `share/smavg/`.
+
+## Measured results
+
+![Archive bytes retained on three real inputs. The Super ii README history saved 92.57%, Rust source saved 75.01%, and three guides saved 44.15%.](https://raw.githubusercontent.com/smavgs/smavgs/main/assets/archive-savings.png)
+
+![Verified measurements table. The accessible values and units are available immediately below.](https://raw.githubusercontent.com/smavgs/smavgs/main/assets/measured-results.png)
+
+<details>
+<summary>Read or copy the results as text</summary>
+
+| Workload | Unit | Before | After | Ratio | Saved |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 12 Super ii README revisions | Archive bytes | 133,029 | 9,888 | 13.45× | 92.57% |
+| 11 Smavgs Rust files | Archive bytes | 87,025 | 21,747 | 4.00× | 75.01% |
+| Three Smavgs technical guides | Archive bytes | 8,592 | 4,799 | 1.79× | 44.15% |
+| Find and open one Rust file | MCP tool-result tokens | 25,307 | 1,967 | 12.87× | 92.23% |
+| Discover one of 31 methods | MCP result bytes | 7,824 | 2,425 | 3.23× | 69.01% |
+
+</details>
+
+**What the upgrade saved on the same input.** On this run, original Smavg stored the 12 README revisions in **60,266 bytes**. Rust Smavgs used **9,888 bytes**, a further **83.59% reduction in archive size**, or **6.09×**. These are two encoders handling the same originals. With the original 133,029 bytes as the starting point, the total saving was **92.57%**. ZIP used 59,546 bytes and tar.xz used 9,104 bytes. Both Smavg implementations restored all 12 files exactly. The original encoder records the source path and timestamp, so its precise size can vary on a repeat run.
+
+**What the agent actually received.** Opening all 11 source files returned **25,307 tokens**. The brief used 199, the filename search used 60, and the complete verified `contract.rs` used 1,708. Together that was **1,967 tokens**. A caller that already has the path and fingerprint can fetch the file directly for 1,708. These are counts of MCP tool-result text with `cl100k_base`. The measurements exclude request overhead, other messages, model replies and billing.
+
+**Where an archive grows.** The original Python package’s real 62-byte `__init__.py` took 547 bytes in its own Smavgs archive. The manifest and checksums cost more than that file. The benchmark includes the full archive, ZIP, tar.xz, the original encoder, machine-readable receipts and a runnable measurement script. [Benchmark method and all comparisons](https://github.com/smavgs/smavgs/blob/main/benchmarks/README.md) · [Exact measurements](https://github.com/smavgs/smavgs/blob/main/benchmarks/proof.json)
+
+## Call a Python function
+
+The download includes an example electricity tariff function. You can expose just one reviewed method to a caller. The example charges 0.24 per kWh. At 250 kWh the returned total is 60.0.
+
+~~~sh
+module_dir=$(mktemp -d)
+./smavgs expose ./examples/energy.py --root ./examples --only Energy.bill_for --out "$module_dir/energy.json"
+./smavgs describe "$module_dir/energy.json" Energy.bill_for
+./smavgs call "$module_dir/energy.json" Energy.bill_for --root ./examples --args '{"kwh":250}'
+~~~
+
+The reply contains `{"kwh":250.0,"total":60.0}`. Generate a typed Python client or a Node client with TypeScript declarations using `./smavgs clients`. The file tools and server are native Rust. Callable Python code runs locally with the caller’s permissions. Choose functions you trust. [Callable modules, generated clients, HTTP, WebSocket and zstd](https://github.com/smavgs/smavgs/blob/main/docs/MODULES.md)
+
+## If something looks wrong
+
+- **“No such file” after typing `./smavgs`** — run `pwd` and `ls`. Open the extracted folder that contains both executables and `libexec`, then try again.
+- **“Bad CPU type” or “Exec format error”** — compare the chip or `uname -m` result with the four download links above.
+- **A system download warning appears** — confirm the release source and its SHA-256. On managed computers, follow your administrator’s policy for downloaded command-line programs.
+- **An output already exists** — start with a fresh `mktemp -d` workspace or choose a new destination. Keep the original file for comparison.
+- **Smavg cannot start its bundled interpreter** — extract the whole platform archive. Moving just one command loses its adjacent runtime and manuals.
+- **Storage grew, or your percentage differs** — inspect the original and archive sizes printed for your input. Unrelated files, compression already inside a file, and archive metadata all affect the result.
+
+## Engineering reference
+
+- **Archive and restore** · `pack`, `verify`, `extract` and `restore` use the original `SMAVG001` container. The Rust reader handles v2, v3 and v4 history families. The reference explains paths, symlinks, modes and limits. [Archive format](https://github.com/smavgs/smavgs/blob/main/docs/FORMAT.md)
+- **File access** · `brief` produces a budgeted map. `index`, `search` and `expand` give callers verified file access. [Agent interfaces](https://github.com/smavgs/smavgs/blob/main/docs/AGENTS.md)
+- **Serving and clients** · `mcp` uses standard input and output. `serve` runs a loopback service in user space. `expose`, `describe`, `call` and `clients` work with a source-pinned contract. [Module guide](https://github.com/smavgs/smavgs/blob/main/docs/MODULES.md)
+- **Original workflows** · `./smavg --help` lists snapshots, the persistent store, Work Mode, daemon, plugin and agent workflows. The standard-library core ships with the kit. Optional semantic-model dependencies and Linux FUSE support have their own system and dependency requirements. [Upstream feature and dependency reference](https://github.com/aegiswizard/smavg/blob/45936f7a40bdf55fa76e9806367e1ca63ca31f90/pyproject.toml)
+
+<details>
+<summary>Build both tools from source and run the release checks</summary>
+
+Use stable Rust with a C compiler, Git, Python 3.12+ and Node 22+ for the integration suite. Clone with submodules to fetch the exact original Smavg implementation. The packaging command verifies the CPython download and puts both executables, both MCP entry points and their resources in one archive.
+
+~~~sh
+git clone --branch v0.2.0 --recurse-submodules https://github.com/smavgs/smavgs.git
+cd smavgs
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+cargo build --release --locked
+python3 scripts/integration.py --bin target/release/smavgs
+python3 scripts/compatibility.py --bin target/release/smavgs
+host=$(rustc -vV | awk '/^host:/ {print $2}')
+python3 scripts/package.py --bin target/release/smavgs --target "$host" --out dist
+python3 scripts/check_bundle.py "dist/smavgs-0.2.0-$host.tar.gz"
+~~~
+
+The final check extracts and moves the archive, uses a clean home and a PATH without a system Python, runs both archive directions, and calls both MCP servers and a typed Python receiver. [Release build and tests](https://github.com/smavgs/smavgs/actions/workflows/release.yml)
+
+</details>
+
+## Credit and reuse
+
+You can use, modify, host and redistribute Smavgs under the Smavgs Attribution License 1.0. Keep the required credit visible from first use in help, About or documentation. Personal and internal use can retain the built-in credit or accompanying notice. The original Smavg code, Super ii materials and bundled dependencies carry their own notices. Run `./smavgs credits` to display the project and creator. [License](https://github.com/smavgs/smavgs/blob/main/LICENSE) · [Upstream notices](https://github.com/smavgs/smavgs/blob/main/NOTICE)
+
+**Smavgs by Super ii · [superii.site](https://www.superii.site) · Created by [Aegis Wizard (Roman Mataru)](https://x.com/XTeamPal)**
+
+## Original Smavg
+
+The original Python project published a Luau code-history run with **171,156,036 → 277,293 archive bytes** (617.24×, 99.84% saved) and a Kimi catalog with **6,394,079 → 4,685 estimated initial-brief tokens** (1,364.80×, 99.93% fewer before expansion). These are historical upstream measurements on different inputs. [Original archive report](https://github.com/aegiswizard/smavg/blob/45936f7a40bdf55fa76e9806367e1ca63ca31f90/benchmarks/2026-05-11-history-pack-v4.md) · [Original context report](https://github.com/aegiswizard/smavg/blob/45936f7a40bdf55fa76e9806367e1ca63ca31f90/benchmarks/2026-05-11-reliability-pass-v1.md)
+
+Original Smavg is already inside this release. For its standalone source, complete history and original documentation, visit **[github.com/aegiswizard/smavg](https://github.com/aegiswizard/smavg)**.

@@ -1,3 +1,5 @@
+mod trial;
+
 use anyhow::{ensure, Context, Result};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use serde_json::{json, Value};
@@ -54,6 +56,14 @@ impl HostArgs {
 }
 #[derive(Subcommand)]
 enum Cmd {
+    /// Measure a real folder, restore it and compare every file. Defaults to the bundled Super ii history.
+    Try { source: Option<PathBuf> },
+    /// Run the original Smavg CLI included in the same download (try: classic --help).
+    #[command(disable_help_flag = true, trailing_var_arg = true)]
+    Classic {
+        #[arg(allow_hyphen_values = true)]
+        args: Vec<std::ffi::OsString>,
+    },
     /// Pack a directory and verify before publishing the archive.
     #[command(alias = "apply")]
     Pack {
@@ -164,8 +174,33 @@ fn emit(value: impl serde::Serialize) -> Result<()> {
     println!("{}", serde_json::to_string(&value)?);
     Ok(())
 }
+#[cfg(unix)]
+fn classic(module: &str, args: impl IntoIterator<Item = std::ffi::OsString>) -> Result<()> {
+    use std::os::unix::process::CommandExt;
+    let python = smavgs::bundled_python().context(
+        "open the complete Smavg + Smavgs download and keep libexec next to the executables",
+    )?;
+    Err(std::process::Command::new(python)
+        .args(["-I", "-B", "-u", "-m", module])
+        .args(args)
+        .exec())
+    .context("starting bundled Smavg")
+}
+#[cfg(not(unix))]
+fn classic(_: &str, _: impl IntoIterator<Item = std::ffi::OsString>) -> Result<()> {
+    anyhow::bail!("the combined release supports macOS and Linux")
+}
 fn run() -> Result<()> {
+    let mut args = std::env::args_os();
+    let invoked_as = args.next().map(PathBuf::from).unwrap_or_default();
+    match invoked_as.file_name().and_then(|s| s.to_str()) {
+        Some("smavg") => return classic("smavg.cli", args),
+        Some("smavg-mcp") => return classic("smavg.mcp_server", args),
+        _ => (),
+    }
     match Cli::parse().cmd {
+        Cmd::Try { source } => trial::run(source),
+        Cmd::Classic { args } => classic("smavg.cli", args),
         Cmd::Pack { source, out } => emit(archive::pack(&source, &out)?),
         Cmd::Verify { archive: path } => emit(archive::verify(&path)?),
         Cmd::Restore { archive: path, out } => emit(archive::restore(&path, &out)?),

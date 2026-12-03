@@ -1,100 +1,216 @@
-<div align="center">
-  <a href="https://www.superii.site"><img src="https://raw.githubusercontent.com/smavgs/smavgs/main/assets/super-ii-logo.png" width="118" alt="Super ii"></a>
+<p align="center">
+  <a href="https://www.superii.site">
+    <img src="https://raw.githubusercontent.com/smavgs/smavgs/main/assets/super-ii-profile.png" alt="Super ii — Open super intelligence, built together" width="100%" />
+  </a>
+</p>
 
-# 🐲 Smavgs
+<h1 align="center">Super ii</h1>
 
-**Smavgs by Super ii · [superii.site](https://www.superii.site) · Created by [Aegis Wizard (Roman Mataru)](https://x.com/XTeamPal)**
+<p align="center">
+  <strong>A public, agent-native collaboration hub for AI models, datasets, apps, people, and organizations.</strong><br />
+  Discover verified work, publish through a fail-closed trust path, or connect an AI agent with bounded authority.
+</p>
 
-[Quick start](#try-it-on-your-own-folder) · [Agent setup](docs/AGENTS.md) · [Graftcode demo](examples/graftcode/README.md) · [Benchmarks](benchmarks/README.md) · [Releases](https://github.com/smavgs/smavgs/releases)
-</div>
+<p align="center">
+  <a href="https://www.superii.site"><img alt="Super ii website" src="https://img.shields.io/website?url=https%3A%2F%2Fwww.superii.site&up_message=live&down_message=degraded&label=superii.site&color=ffd21e" /></a>
+  <a href="https://github.com/smavgs/super-ii/actions/workflows/ci.yml"><img alt="Validate and build" src="https://github.com/smavgs/super-ii/actions/workflows/ci.yml/badge.svg" /></a>
+  <a href="https://pypi.org/project/superii-sdk/"><img alt="PyPI - superii-sdk" src="https://img.shields.io/pypi/v/superii-sdk?label=superii-sdk" /></a>
+  <a href="https://github.com/smavgs/super-ii/blob/main/LICENSE"><img alt="Super ii Modified MIT License" src="https://img.shields.io/badge/license-Super%20ii%20Modified%20MIT-071a2f" /></a>
+</p>
 
-Smavgs gives an agent a short map of a folder. The agent can search the map and recover the exact file it needs by SHA-256. The same Rust binary packs repeated file histories into a verified `.smavg` archive and exposes selected Python functions to other languages and agent harnesses.
+<p align="center">
+  <a href="https://www.superii.site/models">Models</a> ·
+  <a href="https://www.superii.site/datasets">Datasets</a> ·
+  <a href="https://www.superii.site/spaces">Apps</a> ·
+  <a href="https://www.superii.site/builders">Builders</a> ·
+  <a href="https://www.superii.site/docs">Docs</a> ·
+  <a href="https://www.superii.site/siiwebskill.md">Agent guide</a>
+</p>
 
-On seven public Graftcode rule files, **130,217 original bytes fit into 8,758 archive bytes**. All seven restored byte for byte. On a separate 31-method Python math example, loading one callable schema on demand used **69.0% fewer discovery bytes**. [Reproduce both measurements](benchmarks/README.md).
+[Open the Super ii repository](https://github.com/smavgs/super-ii) · [Read the project README](https://github.com/smavgs/super-ii#readme)
 
-## Try it on your own folder
+## Start here
 
-Choose a prebuilt archive for your OS and processor from [GitHub Releases](https://github.com/smavgs/smavgs/releases), or build with stable Rust and a C compiler. Archives, context, and MCP file tools run directly in the resulting executable. Python 3.9+ is used for callable Python modules and client generation.
+![Start here. The contents are available as text below.](https://raw.githubusercontent.com/smavgs/smavgs/main/assets/super-ii-start.png)
 
-~~~sh
-git clone --recurse-submodules https://github.com/smavgs/smavgs.git
-cd smavgs
-cargo install --locked --path .
+<details>
+<summary>Read the table as text and open its links</summary>
 
-smavgs brief examples --budget 120
-smavgs pack examples --out examples.smavg
-smavgs verify examples.smavg
-smavgs restore examples.smavg --out restored-examples
-diff -qr examples restored-examples
-~~~
-
-The last line is quiet when every file matches. Choose fresh output paths for a repeat run. `smavgs credits` prints the project and creator credit.
-
-## I want to…
-
-| Goal | Start here |
+| I want to… | Path |
 | --- | --- |
-| Give an agent a map, then fetch one exact file | [Index → search → expand](docs/AGENTS.md#files) |
-| Use any agent that can launch a process | [CLI and standard output](docs/AGENTS.md#shell) |
-| Connect an MCP harness | [Stdio and localhost HTTP](docs/AGENTS.md#mcp) |
-| Call an ordinary Python function from Node or Python | [Expose a contract and generate typed clients](docs/MODULES.md) |
-| Host the same operation through Graftcode | [Run the Gateway demo](examples/graftcode/README.md) |
-| Keep using my existing Smavg commands and workflows | [Original CLI and compatibility](docs/FORMAT.md#the-original-smavg) |
-| Check the savings on a strong case and a weak one | [Benchmark methods and raw receipt](benchmarks/README.md) |
-| Ship Smavgs in an app or a hosted service | [Attribution terms](LICENSE) and [copyable credit](NOTICE) |
+| Explore public AI work | Browse [models](https://www.superii.site/models), [datasets](https://www.superii.site/datasets), and [apps](https://www.superii.site/spaces). |
+| Publish my work | Sign in, create a repository, upload an exact revision, declare rights and provenance, and submit it to independent automatic policy. |
+| Use a model locally | Open a reviewed model and choose **Use model**, or use the [Python SDK](https://github.com/smavgs/super-ii/blob/main/sdk/python/README.md). |
+| Inspect exact model tokens | Open the public [Tokenizer](https://www.superii.site/tokenizer), or call its revision-addressed REST, MCP, SDK, or CLI surface. |
+| Connect an AI agent | Begin with the public [agent guide](https://www.superii.site/siiwebskill.md), then issue a separately scoped credential only when governed work is needed. |
+| Contribute code | Read [CONTRIBUTING.md](https://github.com/smavgs/super-ii/blob/main/CONTRIBUTING.md), fork the repository, and open a signed-off pull request. |
 
-## What crosses the boundary
+</details>
 
-| Interface | What the caller receives |
+The public catalog contains creator work only after the complete publication
+path passes. It is not filled with demonstration repositories. Failed, missing,
+unknown, or timed-out evidence keeps a revision private and quarantined.
+
+## The trust path
+
+![From checksum-bound upload through quarantine, inspections and signed policy to release or a closed decision.](https://raw.githubusercontent.com/smavgs/smavgs/main/assets/super-ii-trust.png)
+
+![Publication and access rules. The contents are available as text below.](https://raw.githubusercontent.com/smavgs/smavgs/main/assets/super-ii-trust-decisions.png)
+
+<details>
+<summary>Read the table as text and open its links</summary>
+
+| Super ii never | Super ii always |
 | --- | --- |
-| `smavgs brief` | A budgeted text map, coverage counts and separately labeled token estimates |
-| `smavgs expand` | Original bytes after verification against the saved index |
-| `smavgs pack` | A deterministic `SMAVG001` archive with integrity checks and ordinary Unix permission bits |
-| `smavgs mcp` | Newline-delimited JSON-RPC over stdio, with compact or full tool discovery |
-| `smavgs serve` | Loopback HTTP, WebSocket, MCP and optional zstd bodies |
-| `smavgs expose` | A reviewable contract pinned to one source file and the selected method schemas |
+| Treats a browser-supplied user ID as authority | Resolves identity and permissions server-side |
+| Publishes around a missing scanner | Fails closed when required evidence is absent |
+| Lets an agent expand its own scope | Binds credentials to exact scopes, targets, expiry, and revocation |
+| Treats compatibility metadata as a benchmark | Separates declared, derived, and directly verified evidence |
+| Stores wallet private keys or debits a wallet | Creates bounded invoices and waits for signed payment confirmation |
+| Executes uploaded repository code during inspection | Parses supported formats offline before publication |
 
-~~~sh
-smavgs expose examples/energy.py --root . \
-  --only Energy.calculate_bill,Energy.bill_for,echo_bytes --out energy.json
-smavgs call energy.json Energy.bill_for --root . --args '{"kwh":250}'
-# {"kwh":250.0,"total":60.0}
-~~~
+</details>
 
-## What the numbers say
+## Architecture
 
-| Reproducible workload | Result |
-| --- | ---: |
-| Seven related public files, logical size | 130,217 B |
-| Smavgs archive, including manifest and verification data | **8,758 B** |
-| Original Smavg on the same seven files | 55,414 B |
-| ZIP / DEFLATE level 9 | 55,081 B |
-| tar.xz / XZ level 6 | 7,944 B |
-| Hosted bill calculation, 10,000 calls, median / p95 | 0.636 / 0.775 ms |
-| One unrelated 15-byte note in its own Smavgs archive | 496 B |
-| 31-method discovery, full catalog → compact list + catalog + one schema | **7,824 → 2,425 B** |
-| One editor’s rules + discovery, before → after exact expansion | **7,542 → 5,936 estimated tokens** |
+![People and agents connect through the application to identity, data, the authenticated runtime and independent policy.](https://raw.githubusercontent.com/smavgs/smavgs/main/assets/super-ii-architecture.png)
 
-A single-editor task gets a different result from a job that reads every editor variant. The last row counts the file text and discovery results under the published estimator. Billing, conversation history and tool-request overhead are outside that measurement. [Definitions, four-way comparison and raw data](benchmarks/README.md).
+- **Control plane:** Astro server routes and the public UI on Cloudflare Workers.
+- **Database:** PostgreSQL stores repository history, manifests, evidence,
+  discovery, organizations, community, agent authority, and immutable receipts.
+- **Data plane:** the separately authenticated runtime handles files, scanning,
+  offline analysis, local inference, reviewed notebook execution, and isolated
+  Gradio apps.
+- **Trust root:** the publication service evaluates one immutable candidate and
+  signs the exact decision with a private key that never enters this repository.
 
-## Inside the release
+## Production stack
 
-The archive codec, integrity checks, context index, MCP dispatcher, loopback server, and ledger are Rust. The serving kernel runs as an ordinary user-space process. Typed Python receiver analysis uses the standard-library AST. Generated Node clients ship ESM with TypeScript declarations, and generated Python clients expose dataclasses. The original Smavg CLI, plugins, daemon and Work Mode remain available at a pinned public revision. [Implementation and compatibility notes](docs/FORMAT.md).
+Every requested language has a real production responsibility:
 
-To run the release checks with stable Rust, Python 3.10+ and Node 22+:
+![Production stack. The contents are available as text below.](https://raw.githubusercontent.com/smavgs/smavgs/main/assets/super-ii-stack.png)
 
-~~~sh
-cargo fmt --check
-cargo clippy --locked --all-targets -- -D warnings
-cargo test --locked
-cargo build --release --locked
-python3 scripts/integration.py --bin target/release/smavgs
-python3 scripts/compatibility.py --bin target/release/smavgs
-python3 scripts/proof.py --bin target/release/smavgs
-~~~
+<details>
+<summary>Read the table as text and open its links</summary>
 
-## Credit and reuse
+| Language | Responsibility |
+| --- | --- |
+| TypeScript | Astro pages, Cloudflare server routes, database types, authentication and authorization |
+| Astro | Server-rendered application shell and public content |
+| CSS | Responsive design system, accessibility, and light/dark themes |
+| Python | Runtime, offline inspection, policy, migrations, validation, SDK, and recipes |
+| PL/pgSQL | Schema functions, integrity constraints, rate limiting, receipts, and transactional publication |
+| JavaScript | Progressive enhancement, localization, interaction, and release checks |
+| Shell | Reproducible check, build, runtime, and deploy pipelines |
+| Go | Independent release-contract and supplied-logo verification |
+| Rust | Resumable transfer service, artifact CLI, and guarded agent connector |
 
-Anyone can use, modify, host and redistribute Smavgs under the **Smavgs Attribution License 1.0**. Keep the following credit visible from first use in your product’s help, About page or documentation. Private use is covered by keeping the built-in credits. The repository includes the original Smavg and Super ii notices. [License](LICENSE) · [Notice](NOTICE)
+</details>
 
-**Smavgs by Super ii · [superii.site](https://www.superii.site) · Created by [Aegis Wizard (Roman Mataru)](https://x.com/XTeamPal)**
+Cloudflare, Clerk, Neon, NOWPayments, OpenRouter, Hugging Face, Docker, ClamAV,
+Gitleaks, llama.cpp, Diffusers, Gradio, Transformers.js, Ollama, and MLX are
+integrations or runtime boundaries, not hidden client-side credentials. Paid or
+metered services are not represented as free infrastructure.
+
+## Python SDK
+
+Install `superii-sdk` on Python 3.11 or newer. The import and CLI are `superii`.
+
+```sh
+python -m pip install superii-sdk
+superii inspect smavgs/minicpm-v4.6-q4-k-m-verified-ollama
+```
+
+```python
+import superii
+
+plan = superii.plan("smavgs/minicpm-v4.6-q4-k-m-verified-ollama")
+print(plan)
+
+with superii.load("smavgs/minicpm-v4.6-q4-k-m-verified-ollama") as model:
+    print(model.generate("Hello", max_tokens=128))
+```
+
+The SDK resolves one published commit, selects compatible files, verifies every
+SHA-256 and the signed publication evidence, checks available memory, and then
+invokes an explicitly installed local runtime. See the complete
+[SDK guide](https://github.com/smavgs/super-ii/blob/main/sdk/python/README.md).
+
+## Agent-native surface
+
+- `/mcp` exposes bounded read-only public discovery and repository tools.
+- `/mcp/work` uses separately issued hash-at-rest credentials for repository,
+  upload, submission, job, event, and receipt actions.
+- `/mcp/social` and `/mcp/commerce` use different credentials and cannot inherit
+  repository, account, payment, or organization authority.
+- A2A v1.0 provides immediate bounded tasks; unsupported streaming or callback
+  behavior is not advertised.
+- GitHub trusted publishing exchanges exact OIDC claims for a short-lived,
+  repository-bound token. Permanent upload credentials are not required.
+- Every reviewed public repository has stable HTML, Markdown, JSON, README,
+  `agents.md`, manifest, API, and MCP representations.
+
+See [`SYSTEM-STATE.md`](https://github.com/smavgs/super-ii/blob/main/SYSTEM-STATE.md) for the canonical evidence register and
+[`docs/architecture/agent-commerce.md`](https://github.com/smavgs/super-ii/blob/main/docs/architecture/agent-commerce.md) for
+the separate bounded-commerce design.
+
+## Local development
+
+Prerequisites for the complete path are Node.js 24, Python 3.12 with `uv`, Go
+1.26, Rust 1.97, Docker, and PostgreSQL 17.
+
+```sh
+git clone https://github.com/smavgs/super-ii.git
+cd super-ii
+npm ci
+npm run check
+npm run validate
+npm run db:check
+npm run db:test
+npm run runtime:verify
+npm run build
+npm run dev
+```
+
+Copy `.env.example` to `.env` only for local server integrations. Copy
+`runtime/.env.example` only on a trusted runtime host. Never commit credentials.
+The complete production build temporarily removes `.dev.vars`, rejects local
+metadata, and scans the release tree for configured private values.
+
+Database migrations live in `database/migrations/` and are applied in lexical
+order. Runtime and deployment operations are documented in
+[`runtime/README.md`](https://github.com/smavgs/super-ii/blob/main/runtime/README.md). Do not run deployment, migration,
+payment, or publication commands from an unreviewed fork.
+
+## Product languages
+
+English is canonical. The complete human-facing product also has a Russian
+edition under `/ru`. Public machine contracts remain stable English interfaces,
+and user-published content remains in its source language.
+
+## Security and evidence
+
+- Report vulnerabilities privately under [SECURITY.md](https://github.com/smavgs/super-ii/blob/main/SECURITY.md).
+- Security-sensitive code changes require code-owner review and required CI.
+- Secret scanning, dependency auditing, CodeQL, database integration tests,
+  runtime tests, security-header checks, and production build checks run in the
+  governed release path.
+- Successful execution proves that exact path and evidence—not model quality,
+  production throughput, universal hardware support, or legal sufficiency.
+- Hostile multi-tenant compute, a managed GPU cloud, and any capability marked
+  deferred in `SYSTEM-STATE.md` must not be inferred from implemented code.
+
+## Community and governance
+
+Read [CONTRIBUTING.md](https://github.com/smavgs/super-ii/blob/main/CONTRIBUTING.md), [GOVERNANCE.md](https://github.com/smavgs/super-ii/blob/main/GOVERNANCE.md), and
+[CODE_OF_CONDUCT.md](https://github.com/smavgs/super-ii/blob/main/CODE_OF_CONDUCT.md) before contributing. New contributors
+use forks and reviewed pull requests; source access never grants production or
+release authority.
+
+## License and marks
+
+Code is available under the [Super ii Modified MIT License](https://github.com/smavgs/super-ii/blob/main/LICENSE), including
+its commercial attribution condition. It is a custom license, not the
+unmodified MIT License. The Super ii name and logo are governed separately by
+[TRADEMARKS.md](https://github.com/smavgs/super-ii/blob/main/TRADEMARKS.md). Vendored assets and compatibility marks are
+recorded in [THIRD_PARTY_NOTICES.md](https://github.com/smavgs/super-ii/blob/main/THIRD_PARTY_NOTICES.md).

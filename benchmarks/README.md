@@ -1,60 +1,51 @@
-# Release measurements · December 2, 2026
+# Reproduce the Smavg + Smavgs measurements
 
-The [raw JSON receipt](2026-12-02.json) and [runner](../scripts/proof.py) are published with the code. The [Graftcode integration receipt](../examples/graftcode/receipt.json) captures a separate live Node → Gateway → Python → Rust call.
-
-## Reproduce
-
-~~~sh
-cargo build --release --locked
-python3 scripts/proof.py --bin target/release/smavgs
-~~~
-
-The runner fetches seven public rules at a pinned revision and verifies every SHA-256. For an offline repeat, pass `--corpus PATH` to a previously verified folder. It builds each archive, restores the Smavgs output, compares all seven originals, performs a real index search and exact expansion, negotiates discovery through the stdio tool dispatcher, and executes `sqrt(81)`. [Pinned upstream tree](https://github.com/grft-dev/graftcode/tree/222320e695a95100e3b153f9c2fed0085a547d82/rules)
+The v0.2.0 runner measures complete files and actual tool replies. Each archive case verifies all paths and bytes after restoration. It also has each bundled implementation read the other’s archive. [Raw measurements](proof.json) · [Runner](../scripts/proof.py) · [Upstream revision hashes](../examples/super-ii-history.json)
 
 ## Storage
 
-| Representation | Complete bytes | How it was produced |
-| --- | ---: | --- |
-| Original files | 130,217 | Sum of seven original byte lengths |
-| Smavgs | 8,758 | Native archive including path index, metadata and checksums |
-| Original Python Smavg | 55,414 | Same source, pinned public encoder, full archive with seven verified restores |
-| ZIP | 55,081 | One DEFLATE level-9 record per file |
-| tar.xz | **7,944** | One deterministic USTAR stream compressed with XZ preset 6 |
-| Independent 15-byte note | 496 | Whole Smavgs archive, a 481-byte increase |
+![Complete archive sizes for four real inputs. The data are also available as text below.](https://raw.githubusercontent.com/smavgs/smavgs/main/assets/archive-comparison.png)
 
-The related corpus shrank by **93.27%** versus original bytes. The Rust archive was **84.20% smaller than the original Python Smavg archive** on this corpus. The original planner chose seven fallback records across the editor directories. Its timestamp and absolute source path can move its total by a few bytes on a rerun. tar.xz produced the smallest archive on this input. Smavgs adds the ability to inspect, verify, extract and reuse that material through the same local agent tool.
+<details>
+<summary>Read or copy the archive sizes in bytes</summary>
 
-## Context and tool discovery
+| Input | Files | Original bytes | Original Smavg | Rust Smavgs | ZIP level 9 | tar.xz level 6 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Published Super ii README history | 12 | 133,029 | 60,266 | 9,888 | 59,546 | 9,104 |
+| Smavgs Rust source | 11 | 87,025 | 29,321 | 21,747 | 28,473 | 20,968 |
+| Smavgs technical guides | 3 | 8,592 | 5,421 | 4,799 | 4,682 | 4,040 |
+| Original Smavg package initializer | 1 | 62 | 803 | 547 | 184 | 220 |
 
-For the file experiment, an agent needs the exact Claude rules at the end. The text estimator counts contiguous alphanumeric-or-underscore runs and each other non-whitespace character. A 160-token budget produced a 148-token map. The verified file costs 4,795 estimated tokens; all seven source texts total 33,754.
+</details>
 
-For discovery, the 31 methods wrap distinct operations in Python’s standard `math` library. The entire full catalog cost 7,824 minified UTF-8 result bytes. Compact discovery cost 1,669 bytes for the bootstrap tools, 456 for the method catalog and 300 for the selected `sqrt` schema. **2,425 bytes total, a 69.01% reduction for this lookup.** Asking for more schemas changes the result. The benchmark includes all four ordinary file tools in both catalogs.
+The first input is the last twelve changes to the top-level Super ii README reachable from commit `928265f3`, ordered oldest first. Each revision has its own upstream commit, byte count and SHA-256. The next inputs are the complete `src/` folder and the three technical guides `AGENTS.md`, `FORMAT.md` and `MODULES.md` from Smavgs commit `634cabac`. The small file is `src/smavg/__init__.py` in the bundled original. [Super ii README history](https://github.com/smavgs/super-ii/commits/928265f3c86856b2f4e9c39ea352e14cf8ac6a90/README.md) · [Pinned Rust source](https://github.com/smavgs/smavgs/tree/634cabac3b47465f5ecd7884c59d48675ae1bdfd/src) · [Pinned original Smavg file](https://github.com/aegiswizard/smavg/blob/45936f7a40bdf55fa76e9806367e1ca63ca31f90/src/smavg/__init__.py)
 
-| Context the baseline would actually read | Eager files + full tools | Map, expand + full tools | Eager files + compact tools | Map, expand + compact tools |
-| --- | ---: | ---: | ---: | ---: |
-| Cross-editor audit, seven variants | 36,501 | 7,690 | 34,747 | **5,936** |
-| Ordinary agent, one editor | 7,542 | 7,690 | **5,788** | 5,936 |
+The runner materializes ordinary files with mode 0644, compares the complete Smavgs archive to the sum of the original byte lengths, and checks restored paths and bytes. ZIP uses per-file DEFLATE at level 9. tar.xz uses a deterministic USTAR stream and XZ preset 6. Original Smavg records its source path and creation time, so its exact archive length can vary slightly on a rerun. Rust’s receipt includes the SHA-256 of the complete archive.
 
-All four cells use the same local text estimator on file text and discovery result objects. Search receipts, requests, final call results, message framing, provider tokenization and caching are outside the table. The two combined task comparisons yielded **83.74%** and **21.29%** less estimated context respectively. On the one-editor case the map itself adds 148 estimated tokens. A harness that already knows the file can skip it.
+The three Rust archive savings were **92.57%**, **75.01%** and **44.15%**. On the same original inputs, the Rust files occupied **83.59%**, **25.83%** and **11.47%** less space than the original Smavg archives in this run. tar.xz produced the smallest archive for the first three workloads. A single 62-byte input grew to 547 bytes with Smavgs.
 
-## Wire body and executable size
+## Agent reading and tool discovery
 
-The formatted callable contract was 14,053 UTF-8 bytes. A real zstd level-3 body was 1,054 bytes and decompressed to the original SHA-256. Headers and packet framing add overhead. This measurement is independent of prompt tokens and archive size.
+The task locates the Rust function that verifies the receiver source. The eager path opens all 11 files. The guided path requests a 140-token-budget map, searches for `contract.rs` once, then expands the matching file in full using its SHA-256. Every expansion is checked against the original bytes. The runner counts each MCP result’s `content[0].text` using tiktoken 0.12.0 and `cl100k_base`.
 
-The tested Intel macOS release executable was 3,100,876 bytes. The vendor’s Intel Gateway executable measured 134,346,784 bytes and hosts additional language runtimes and services. These are bare executable sizes. The Rust receiver path also requires a Python interpreter when invoking Python. The receipt records 25 local CLI-startup observations and the binary’s exact size; timing varies by system.
+- All expansions returned **25,307 tokens**. The map, search and verified file returned **199 + 60 + 1,708 = 1,967 tokens**. That is **12.87×**, or **92.23% fewer tool-result tokens**. A caller with the exact path and fingerprint can skip discovery. Additional searches and expansions increase the total.
+- For a separate 31-method math module, listing every schema used **7,824 compact UTF-8 result bytes**. Compact listing, the catalog and the selected schema used **1,669 + 456 + 300 = 2,425 bytes**, **3.23×** or **69.01% fewer**. The runner called the selected square-root method with 81 and checked the returned 9.
+- The serialized contract occupied **14,053 bytes**. zstd level 3 produced **1,054 bytes** and the native CLI verified the decoded body, **13.33×** or **92.50% less**. This measures one body before transport headers.
 
-## Hosted calls
+Each percentage has its own denominator. Tool-result counts exclude the rest of a conversation, request framing, model output and provider pricing.
 
-We executed 10,000 successful calls per path for the same bill calculation on the Intel Mac. Each HTTP client reused its connection. The first Rust-hosted call, including interpreter initialization, took 302.8 ms. Subsequent calls reused the worker and rechecked the receiver source digest each time.
+## Reproduce
 
-| Path | Median | p95 |
-| --- | ---: | ---: |
-| Direct Python function | 0.97 µs | 1.08 µs |
-| Minimal persistent Python HTTP route | 0.545 ms | 0.695 ms |
-| Smavgs HTTP → pinned Python receiver | 0.636 ms | 0.775 ms |
+For the storage check people can run directly, open the extracted kit and run `./smavgs try`. For the full comparison, clone this source repository with its submodule and history, and have the combined kit extracted locally. The following commands are for measurement contributors. Enter the **source checkout** first. Substitute the real path to the extracted `smavgs` executable on the final line.
 
-An early implementation started a fresh interpreter per call and measured about 301 ms median over 100 calls. The released host initializes once. These local observations reflect this machine and workload. [Raw latency receipt](latency-macos-intel.json) · [Reproduce with `--samples 10000`](../scripts/latency.py)
+~~~sh
+python3 -m venv .bench-venv
+.bench-venv/bin/python -m pip install 'tiktoken==0.12.0'
+.bench-venv/bin/python scripts/proof.py --bin /absolute/path/to/kit/smavgs --checkout .
+~~~
 
-## Earlier Smavg evidence
+The default run validates the 12 included snapshots against their pinned checksums. Add `--fetch` to retrieve and verify the original public bytes from Super ii. The tokenizer may fetch its vocabulary on first use. Repeat counts use a cached vocabulary. The checkout supplies the pinned Rust files and original initializer. [Tokenizer implementation](https://github.com/openai/tiktoken)
 
-Original Smavg published separate measurements for code histories, context, repeat tasks and tool catalogs. Its private-fleet totals used different inputs and access patterns. Compare release receipts with the same corpus, requested file and discovery strategy. [Original benchmark report](https://github.com/aegiswizard/smavg/blob/45936f7a40bdf55fa76e9806367e1ca63ca31f90/BENCHMARKS.md)
+## Local call latency
+
+The release build on one Intel Mac completed 10,000 warm loopback calls to `Energy.calculate_bill`. Its median was **0.404 ms** and its p95 was **0.566 ms**. The first call, including receiver startup, was **214.4 ms**. Direct Python measured 0.713 microseconds median. A persistent plain Python HTTP receiver measured 0.317 ms median. These timings depend on the host and workload. [Latency receipt](latency-macos-intel.json) · [Latency runner](../scripts/latency.py)

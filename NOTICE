@@ -12,10 +12,14 @@ The original Super ii brand image comes from smavgs/super-ii, public/brand/super
 Its upstream license is included in licenses/SUPER-II.txt. Super ii and Smavg
 names and marks identify their respective projects.
 
-The optional Graftcode demo uses public files attributed to grft-dev/graftcode.
-Its corpus manifest identifies each upstream path, commit, length and SHA-256.
-The demo fetches files directly from upstream at the operator's request.
-Graftcode and its Gateway belong to their respective owners.
+Binary distributions include CPython from the Python Software Foundation and
+redistributable builds from astral-sh/python-build-standalone. Runtime and
+dependency licenses ship in libexec/python and licenses/python-runtime.
 
 Third-party Rust crates are identified by version and registry checksum in Cargo.lock.
 Their copyright and license notices accompany redistribution of compiled binaries.
+
+The twelve README revisions in examples/super-ii-history are distributed
+under the Super ii license. examples/super-ii-history.json records each commit
+and SHA-256. The green cover artwork uses the official Super ii mark as its
+source. The original brand image is retained in assets/super-ii-logo.png.

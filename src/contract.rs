@@ -38,8 +38,11 @@ pub struct Contract {
 }
 
 pub(crate) fn python_command(script: &str) -> Command {
-    let env = std::env::var_os("SMAVGS_PYTHON").unwrap_or_else(|| "python3".into());
-    let mut cmd = Command::new(env);
+    let interpreter = std::env::var_os("SMAVGS_PYTHON")
+        .map(PathBuf::from)
+        .or_else(crate::bundled_python)
+        .unwrap_or_else(|| PathBuf::from("python3"));
+    let mut cmd = Command::new(interpreter);
     cmd.args(["-I", "-B", "-u", "-c", script])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

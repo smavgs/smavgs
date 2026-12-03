@@ -30,6 +30,7 @@ jobs:
       - run: python3 scripts/integration.py --bin target/release/smavgs
       - run: python3 scripts/compatibility.py --bin target/release/smavgs
       - run: python3 scripts/package.py --bin target/release/smavgs --target "$(rustc -vV | awk '/host/ {print $2}')" --out dist
+      - run: python3 scripts/check_bundle.py dist/*.tar.gz
       - uses: actions/upload-artifact@v4
         with:
           name: package-${{ matrix.os }}

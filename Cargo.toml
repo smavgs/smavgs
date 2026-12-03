@@ -1,6 +1,6 @@
 [package]
 name = "smavgs"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 rust-version = "1.85"
 authors = ["Aegis Wizard (Roman Mataru)"]
@@ -8,6 +8,7 @@ description = "Local, verifiable archives and compact context for humans and age
 repository = "https://github.com/smavgs/smavgs"
 homepage = "https://www.superii.site"
 license-file = "LICENSE"
+readme = ".github/README.md"
 
 [dependencies]
 futures-util = { version = "0.3", default-features = false, features = ["sink"] }

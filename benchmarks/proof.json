@@ -1,0 +1,147 @@
+{
+  "smavgs_version": "smavgs 0.2.0",
+  "source_corpus_commit": "634cabac3b47465f5ecd7884c59d48675ae1bdfd",
+  "super_ii_history_anchor": "928265f3c86856b2f4e9c39ea352e14cf8ac6a90",
+  "readme_inputs": [
+    {
+      "commit": "546f158a3c39f761e66e2289a717602e67cea0bf",
+      "bytes": 9789,
+      "sha256": "80a7002277b08a26a61f2ce1d9addf08f831a2839c3571977891375d0caeedc4"
+    },
+    {
+      "commit": "3a5235aa50b37e0d6bacc2cdd876ec73efd1b46c",
+      "bytes": 9933,
+      "sha256": "d6698d699070e7fb2a63ee5c41109b970d04509836ed2bf694047c2255fffdcd"
+    },
+    {
+      "commit": "065e1940e776fc02818784275e6213c8d9000b36",
+      "bytes": 10815,
+      "sha256": "47de9ce184d53993df1e5ca4b8ebff17d12241ce356660af5703d9d441d1ac45"
+    },
+    {
+      "commit": "452b06e946fe3c00922686542336573063805592",
+      "bytes": 10922,
+      "sha256": "b99cd2d16e420708bc33f91390e0892368f6d155cf5b9a75e6463ab95f51a870"
+    },
+    {
+      "commit": "902639978763431f14f7508e2015ed9b34af87e4",
+      "bytes": 11485,
+      "sha256": "f21248be9a732e5691455d763463323216a5e57319134f6a6c818eaa53c0ba79"
+    },
+    {
+      "commit": "92811640062d1bc2f7af09c2f016bdbbc1bf2c2d",
+      "bytes": 12023,
+      "sha256": "56b243b5fc7b5d6b60c42f56da990144a335f3253c1aa49c80c40ba1cb4be8e6"
+    },
+    {
+      "commit": "76c83ea75b79b01fb7cb7db0f286686aa0b84f3c",
+      "bytes": 12270,
+      "sha256": "c5d13505b0f0b0aeb56ecb3766dd86db78257aa0856870ddc049e98fe5182bb0"
+    },
+    {
+      "commit": "3f64273cddf45c63c331e760c8db49b34ee49a45",
+      "bytes": 12405,
+      "sha256": "d946cfbded0aace41cfd8c316bf74f2912525898fdb1a1bebdec3a80f574d325"
+    },
+    {
+      "commit": "334f8cfd0713a0d180535f295f52643684fb2208",
+      "bytes": 12624,
+      "sha256": "98a2ae283cbd3217bf476922cf2ad60206c1ad67b35ac5c76a6f6ea0a92d42c2"
+    },
+    {
+      "commit": "f28f347c7a3a46cad46d626ad5503ff30bdc2a4a",
+      "bytes": 10144,
+      "sha256": "6e8b4ba1e4b921a57363a6641f19460f6a88acdb0004f530581a2c877f59a6c6"
+    },
+    {
+      "commit": "45b0f5016b670a3e57a257fe942c03937ab20f81",
+      "bytes": 10305,
+      "sha256": "2ce66c2d73ae397edaffba3a6bef19766f830b0798682e3b8347e21f67607daa"
+    },
+    {
+      "commit": "dfdc9cf45405409f6edbc3d75905cf3ee2a4201b",
+      "bytes": 10314,
+      "sha256": "22711945d7856125856531774812c47bf2fc501cd03cf26ff02c06ebd9f8898e"
+    }
+  ],
+  "storage": {
+    "history": {
+      "files_verified": 12,
+      "logical_bytes": 133029,
+      "smavgs_bytes": 9888,
+      "archive_sha256": "cf05c705cc09813afc5e84532d5d6fbcc2e29ca684bf68cc2215bb6cda3b982b",
+      "classic_archive_bytes": 60266,
+      "cross_restores_verified": 2,
+      "zip_deflate9_bytes": 59546,
+      "tar_xz6_bytes": 9104,
+      "before_divided_by_after": 13.4536,
+      "percent_saved": 92.567
+    },
+    "src": {
+      "files_verified": 11,
+      "logical_bytes": 87025,
+      "smavgs_bytes": 21747,
+      "archive_sha256": "e551fb1dc94779b65dcdb3787ee7301468c0d4027edff563c5e55ea400820a0b",
+      "classic_archive_bytes": 29321,
+      "cross_restores_verified": 2,
+      "zip_deflate9_bytes": 28473,
+      "tar_xz6_bytes": 20968,
+      "before_divided_by_after": 4.0017,
+      "percent_saved": 75.0106
+    },
+    "docs": {
+      "files_verified": 3,
+      "logical_bytes": 8592,
+      "smavgs_bytes": 4799,
+      "archive_sha256": "b34d73addac024ae9bb814c9007dcf0cb3bd84186b8d55d20b2890dd5c1395d9",
+      "classic_archive_bytes": 5421,
+      "cross_restores_verified": 2,
+      "zip_deflate9_bytes": 4682,
+      "tar_xz6_bytes": 4040,
+      "before_divided_by_after": 1.7904,
+      "percent_saved": 44.1457
+    }
+  },
+  "tool_result_tokens": {
+    "encoding": "cl100k_base",
+    "tiktoken_version": "0.12.0",
+    "files": 11,
+    "all_expansions": 25307,
+    "brief": 199,
+    "search": 60,
+    "target_expansion": 1708,
+    "guided_total": 1967,
+    "target_sha256": "1f78c64264277edee8ada529c33badd2ff1b107b524d3fe4e60b286824ff3c22",
+    "before_divided_by_after": 12.8658,
+    "percent_saved": 92.2274
+  },
+  "discovery": {
+    "methods": 31,
+    "full_list_bytes": 7824,
+    "compact_list_bytes": 1669,
+    "catalog_bytes": 456,
+    "one_schema_bytes": 300,
+    "compact_total_bytes": 2425,
+    "call_result": 9.0,
+    "contract_body": {
+      "level": 3,
+      "raw_bytes": 14053,
+      "sha256": "a36d644ee8ae55e0530cc1758b6af61f989a2502b5285cdefc4940790c867687",
+      "zstd_bytes": 1054
+    },
+    "before_divided_by_after": 3.2264,
+    "percent_saved": 69.0056
+  },
+  "small_file": {
+    "files_verified": 1,
+    "logical_bytes": 62,
+    "smavgs_bytes": 547,
+    "archive_sha256": "19c9c84525db75b1c24ee32b5dffca149e4d53f558a26069ced56db99e3ba45e",
+    "classic_archive_bytes": 803,
+    "cross_restores_verified": 2,
+    "zip_deflate9_bytes": 184,
+    "tar_xz6_bytes": 220,
+    "before_divided_by_after": 0.1133,
+    "percent_saved": -782.2581
+  }
+}

@@ -1,6 +1,6 @@
 # Calling a module
 
-From the repository root, expose exactly the methods another program may call:
+With the distribution on your PATH, from its folder or the repository root, expose exactly the methods another program may call:
 
 ~~~sh
 smavgs expose examples/energy.py --root . \
@@ -24,7 +24,7 @@ energy = connect(".", "energy.json")
 print(energy.Energy.bill_for(250))  # Bill(kwh=250.0, total=60.0)
 ~~~
 
-`SMAVGS_BIN` selects the executable used by generated clients. `SMAVGS_PYTHON` selects the receiver interpreter. The Python client uses a subprocess and the same pinned entry point as Node. Portable values include strings, booleans, safe integers, finite floats, null, homogeneous lists, bytes, and annotated dataclasses. JSON transports encode bytes as base64. Explicit required named parameters, ordinary functions and static methods define the callable surface. Unsupported annotations, instance methods, generators and async methods fail discovery with the method name.
+`SMAVGS_BIN` selects the executable used by generated clients. The combined package uses its bundled interpreter. Set `SMAVGS_PYTHON` to an absolute path to use another environment for your receiver’s dependencies. The Python client uses a subprocess and the same pinned entry point as Node. Portable values include strings, booleans, safe integers, finite floats, null, homogeneous lists, bytes, and annotated dataclasses. JSON transports encode bytes as base64. Explicit required named parameters, ordinary functions and static methods define the callable surface. Unsupported annotations, instance methods, generators and async methods fail discovery with the method name.
 
 ## Serve a contract
 

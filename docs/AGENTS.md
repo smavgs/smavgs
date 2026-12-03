@@ -1,5 +1,7 @@
 # Using 🐲 Smavgs from an agent
 
+The combined download contains both servers. For a first connection, choose the native `smavgs mcp --root PATH` to map and read one project. The original `smavg-mcp` is included for existing Smavg workflows. Register the server your workflow uses. The CLI and both stdio servers work offline.
+
 ## Files
 
 ~~~sh
