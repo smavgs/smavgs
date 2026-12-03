@@ -53,4 +53,4 @@ A shell-only agent can run the same workflow with `smavgs brief`, `search` and `
 
 Attach a reviewed contract with `--module energy.json`. Compact discovery registers the last three tools. `--discovery full` advertises each callable method with its own input schema. The server indexes its root at startup. Restart it after intentional changes to refresh that map. Pass `--ledger PATH` for append-only successful and failed call records.
 
-Origin credit: **Smavgs by Super ii · superii.site · Created by Aegis Wizard (Roman Mataru)**.
+Origin credit: **Smavgs by Super ii · superii.site · Created by Avi**.

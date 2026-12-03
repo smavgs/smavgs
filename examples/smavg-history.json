@@ -1,0 +1,27 @@
+{
+  "repository": "https://github.com/aegiswizard/smavg",
+  "path": "README.md",
+  "anchor": "45936f7a40bdf55fa76e9806367e1ca63ca31f90",
+  "revisions": [
+    {
+      "commit": "01ab2acb92ad7c1ab1d2210ffd694d055a8fdd85",
+      "bytes": 8848,
+      "sha256": "c12d2e197f39dd465f82c23e0d32c244b2b43c63176a88339e735531dc5d1c80"
+    },
+    {
+      "commit": "45cc159ced704620aca0272d8d278bd80da2e5e7",
+      "bytes": 7791,
+      "sha256": "e1b0ad6cc2dbae80b8c6870dc77611752e22b4955e9bf270f004892f8bc9e5a0"
+    },
+    {
+      "commit": "ba28150f32d304949f3ac0669b0df8ca1d57387f",
+      "bytes": 7781,
+      "sha256": "a9df3ce67d7a4dd854362a8c2a59927c3a41a311ea15cd2e845a963aaccb89d7"
+    },
+    {
+      "commit": "45936f7a40bdf55fa76e9806367e1ca63ca31f90",
+      "bytes": 7921,
+      "sha256": "888026e9e860144a201d4aa4413009e6b5e7a6a8537c369cd180d6d4734901fb"
+    }
+  ]
+}

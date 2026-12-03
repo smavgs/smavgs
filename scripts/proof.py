@@ -16,9 +16,8 @@ import zipfile
 import tiktoken
 
 SMAVGS = "634cabac3b47465f5ecd7884c59d48675ae1bdfd"
-SUPER_II = "928265f3c86856b2f4e9c39ea352e14cf8ac6a90"
 REPO = Path(__file__).resolve().parents[1]
-MANIFEST = json.loads((REPO / "examples/super-ii-history.json").read_text())
+MANIFEST = json.loads((REPO / "examples/smavg-history.json").read_text())
 HISTORY = [row["commit"] for row in MANIFEST["revisions"]]
 
 
@@ -32,7 +31,7 @@ def savings(before, after):
 
 
 def snapshot(commit):
-    url = f"https://raw.githubusercontent.com/smavgs/super-ii/{commit}/README.md"
+    url = f"https://raw.githubusercontent.com/aegiswizard/smavg/{commit}/README.md"
     with urllib.request.urlopen(url, timeout=30) as stream:
         return stream.read()
 
@@ -197,10 +196,10 @@ def main():
         with ThreadPoolExecutor(max_workers=4) as pool:
             versions = list(pool.map(snapshot, HISTORY))
     else:
-        versions = [(REPO / "examples/super-ii-history" / name).read_bytes() for name in names]
+        versions = [(REPO / "examples/smavg-history" / name).read_bytes() for name in names]
     for row, data in zip(MANIFEST["revisions"], versions):
         if sha(data) != row["sha256"] or len(data) != row["bytes"]:
-            raise RuntimeError("Super ii source differs from the pinned input")
+            raise RuntimeError("Original Smavg source differs from the pinned input")
     guides = git_files(args.checkout, "docs")
     corpora = {"history": dict(zip(names, versions)), "src": git_files(args.checkout, "src"),
                "docs": {name: guides[name] for name in ("AGENTS.md", "FORMAT.md", "MODULES.md")}}
@@ -211,7 +210,7 @@ def main():
         module = module_test(binary, stage)
         tiny = REPO / "compat/smavg/src/smavg/__init__.py"
         weak = archive_test(binary, classic, stage, "small", {"__init__.py": tiny.read_bytes()})
-    print(json.dumps({"smavgs_version":release, "source_corpus_commit":SMAVGS, "super_ii_history_anchor":SUPER_II,
+    print(json.dumps({"smavgs_version":release, "source_corpus_commit":SMAVGS, "original_smavg_history_anchor":MANIFEST["anchor"],
                       "readme_inputs":[{"commit":c, "bytes":len(b), "sha256":sha(b)} for c,b in zip(HISTORY,versions)],
                       "storage":storage,"tool_result_tokens":context,"discovery":module,"small_file":weak}, indent=2))
 

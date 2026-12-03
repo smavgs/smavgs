@@ -3,12 +3,12 @@ name = "smavgs"
 version = "0.2.0"
 edition = "2021"
 rust-version = "1.85"
-authors = ["Aegis Wizard (Roman Mataru)"]
+authors = ["Avi"]
 description = "Local, verifiable archives and compact context for humans and agents."
 repository = "https://github.com/smavgs/smavgs"
 homepage = "https://www.superii.site"
 license-file = "LICENSE"
-readme = "guide/README.md"
+readme = "README.md"
 
 [dependencies]
 futures-util = { version = "0.3", default-features = false, features = ["sink"] }

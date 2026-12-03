@@ -112,12 +112,14 @@ def build(args):
         root.mkdir()
         copy_file(args.bin, root / "smavgs")
         (root / "smavgs").chmod(0o755)
-        guide = (REPO / "guide/README.md").read_text()
+        guide = (REPO / "README.md").read_text()
         guide = guide.replace("https://raw.githubusercontent.com/smavgs/smavgs/main/assets/", "assets/")
         for folder in ("docs", "benchmarks", "examples"):
             guide = guide.replace(f"https://github.com/smavgs/smavgs/blob/main/{folder}/", folder + "/")
+        for document in ("LICENSE", "NOTICE", "CODE_OF_CONDUCT.md", "CONTRIBUTING.md", "SECURITY.md"):
+            guide = guide.replace("https://github.com/smavgs/smavgs/blob/main/" + document, document)
         (root / "README.md").write_text(guide)
-        for file in ("LICENSE", "NOTICE"):
+        for file in ("LICENSE", "NOTICE", "CODE_OF_CONDUCT.md", "CONTRIBUTING.md", "SECURITY.md"):
             copy_file(REPO / file, root / file)
         for directory in ("licenses", "docs", "assets", "examples", "benchmarks"):
             shutil.copytree(REPO / directory, root / directory,

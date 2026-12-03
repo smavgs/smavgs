@@ -18,7 +18,7 @@ use std::{io::Read, path::PathBuf, time::Instant};
 #[command(
     name = "smavgs",
     version,
-    about = "🐲 Smavgs by Super ii · superii.site · Created by Aegis Wizard (Roman Mataru)",
+    about = "🐲 Smavgs by Super ii · superii.site · Created by Avi",
     after_help = "Creator: https://x.com/XTeamPal"
 )]
 struct Cli {
@@ -56,7 +56,7 @@ impl HostArgs {
 }
 #[derive(Subcommand)]
 enum Cmd {
-    /// Measure a real folder, restore it and compare every file. Defaults to the bundled Super ii history.
+    /// Measure a real folder, restore it and compare every file. Defaults to the bundled Smavg history.
     Try { source: Option<PathBuf> },
     /// Run the original Smavg CLI included in the same download (try: classic --help).
     #[command(disable_help_flag = true, trailing_var_arg = true)]

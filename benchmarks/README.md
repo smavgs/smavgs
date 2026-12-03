@@ -1,6 +1,6 @@
 # Reproduce the Smavg + Smavgs measurements
 
-The v0.2.0 runner measures complete files and actual tool replies. Each archive case verifies all paths and bytes after restoration. It also has each bundled implementation read the other’s archive. [Raw measurements](proof.json) · [Runner](../scripts/proof.py) · [Upstream revision hashes](../examples/super-ii-history.json)
+The v0.2.0 runner measures complete files and actual tool replies. Each archive case verifies all paths and bytes after restoration. It also has each bundled implementation read the other’s archive. [Raw measurements](proof.json) · [Runner](../scripts/proof.py) · [Upstream revision hashes](../examples/smavg-history.json)
 
 ## Storage
 
@@ -11,18 +11,18 @@ The v0.2.0 runner measures complete files and actual tool replies. Each archive 
 
 | Input | Files | Original bytes | Original Smavg | Rust Smavgs | ZIP level 9 | tar.xz level 6 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Published Super ii README history | 12 | 133,029 | 60,266 | 9,888 | 59,546 | 9,104 |
+| Published Smavg README history | 4 | 32,341 | 14,650 | 4,731 | 13,964 | 3,948 |
 | Smavgs Rust source | 11 | 87,025 | 29,321 | 21,747 | 28,473 | 20,968 |
 | Smavgs technical guides | 3 | 8,592 | 5,421 | 4,799 | 4,682 | 4,040 |
 | Original Smavg package initializer | 1 | 62 | 803 | 547 | 184 | 220 |
 
 </details>
 
-The first input is the last twelve changes to the top-level Super ii README reachable from commit `928265f3`, ordered oldest first. Each revision has its own upstream commit, byte count and SHA-256. The next inputs are the complete `src/` folder and the three technical guides `AGENTS.md`, `FORMAT.md` and `MODULES.md` from Smavgs commit `634cabac`. The small file is `src/smavg/__init__.py` in the bundled original. [Super ii README history](https://github.com/smavgs/super-ii/commits/928265f3c86856b2f4e9c39ea352e14cf8ac6a90/README.md) · [Pinned Rust source](https://github.com/smavgs/smavgs/tree/634cabac3b47465f5ecd7884c59d48675ae1bdfd/src) · [Pinned original Smavg file](https://github.com/aegiswizard/smavg/blob/45936f7a40bdf55fa76e9806367e1ca63ca31f90/src/smavg/__init__.py)
+The first input is four distinct published versions of the original Smavg README, from `01ab2acb` through `45936f7a`, ordered oldest first. Each revision has its own upstream commit, byte count and SHA-256. The next inputs are the complete `src/` folder and the three technical guides `AGENTS.md`, `FORMAT.md` and `MODULES.md` from Smavgs commit `634cabac`. The small file is `src/smavg/__init__.py` in the bundled original. [Smavg README history](https://github.com/aegiswizard/smavg/commits/45936f7a40bdf55fa76e9806367e1ca63ca31f90/README.md) · [Pinned Rust source](https://github.com/smavgs/smavgs/tree/634cabac3b47465f5ecd7884c59d48675ae1bdfd/src) · [Pinned original Smavg file](https://github.com/aegiswizard/smavg/blob/45936f7a40bdf55fa76e9806367e1ca63ca31f90/src/smavg/__init__.py)
 
 The runner materializes ordinary files with mode 0644, compares the complete Smavgs archive to the sum of the original byte lengths, and checks restored paths and bytes. ZIP uses per-file DEFLATE at level 9. tar.xz uses a deterministic USTAR stream and XZ preset 6. Original Smavg records its source path and creation time, so its exact archive length can vary slightly on a rerun. Rust’s receipt includes the SHA-256 of the complete archive.
 
-The three Rust archive savings were **92.57%**, **75.01%** and **44.15%**. On the same original inputs, the Rust files occupied **83.59%**, **25.83%** and **11.47%** less space than the original Smavg archives in this run. tar.xz produced the smallest archive for the first three workloads. A single 62-byte input grew to 547 bytes with Smavgs.
+The three Rust archive savings were **85.37%**, **75.01%** and **44.15%**. On the same original inputs, the Rust archives occupied **67.71%**, **25.83%** and **11.47%** less space than the original Smavg archives in this run. tar.xz produced the smallest archive for the first three workloads. A single 62-byte input grew to 547 bytes with Smavgs.
 
 ## Agent reading and tool discovery
 
@@ -44,8 +44,8 @@ python3 -m venv .bench-venv
 .bench-venv/bin/python scripts/proof.py --bin /absolute/path/to/kit/smavgs --checkout .
 ~~~
 
-The default run validates the 12 included snapshots against their pinned checksums. Add `--fetch` to retrieve and verify the original public bytes from Super ii. The tokenizer may fetch its vocabulary on first use. Repeat counts use a cached vocabulary. The checkout supplies the pinned Rust files and original initializer. [Tokenizer implementation](https://github.com/openai/tiktoken)
+The default run validates the four included snapshots against their pinned checksums. Add `--fetch` to retrieve and verify the published README bytes from the original Smavg repository. The tokenizer may fetch its vocabulary on first use. Repeat counts use a cached vocabulary. The checkout supplies the pinned Rust files and original initializer. [Tokenizer implementation](https://github.com/openai/tiktoken)
 
 ## Local call latency
 
-The release build on one Intel Mac completed 10,000 warm loopback calls to `Energy.calculate_bill`. Its median was **0.404 ms** and its p95 was **0.566 ms**. The first call, including receiver startup, was **214.4 ms**. Direct Python measured 0.713 microseconds median. A persistent plain Python HTTP receiver measured 0.317 ms median. These timings depend on the host and workload. [Latency receipt](latency-macos-intel.json) · [Latency runner](../scripts/latency.py)
+The release build on one Intel Mac completed 10,000 warm loopback calls to `Energy.calculate_bill`. Its median was **0.622 ms** and its p95 was **0.730 ms**. The first call, including receiver startup, was **332.4 ms**. Direct Python measured 0.971 microseconds median. A persistent plain Python HTTP receiver measured 0.554 ms median. These timings depend on the host and workload. [Latency receipt](latency-macos-intel.json) · [Latency runner](../scripts/latency.py)

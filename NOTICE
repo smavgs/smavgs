@@ -1,4 +1,4 @@
-🐲 Smavgs by Super ii · superii.site · Created by Aegis Wizard (Roman Mataru)
+🐲 Smavgs by Super ii · superii.site · Created by Avi
 https://www.superii.site
 https://x.com/XTeamPal
 https://github.com/smavgs/smavgs
@@ -19,10 +19,13 @@ dependency licenses ship in libexec/python and licenses/python-runtime.
 Third-party Rust crates are identified by version and registry checksum in Cargo.lock.
 Their copyright and license notices accompany redistribution of compiled binaries.
 
-The twelve README revisions in examples/super-ii-history are distributed
-under the Super ii license. examples/super-ii-history.json records each commit
-and SHA-256. The green cover artwork uses the official Super ii mark as its
-source. The original brand image is retained in assets/super-ii-logo.png.
+The four original Smavg README revisions under examples/smavg-history
+retain the upstream Smavg Genesis license and original attribution. Each
+revision and SHA-256 is recorded in examples/smavg-history.json.
+The project cover uses the official Super ii brand mark.
 
 The combined kit applies compat/portable-profiles.patch to the original
 workflow inventory for use on a clean system or with a selected home.
+
+The technology illustration and X profile icon use the original project marks.
+Artwork sources, owners and attribution are listed in docs/TECHNOLOGIES.md.

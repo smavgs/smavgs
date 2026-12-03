@@ -35,11 +35,14 @@ def check(archive, stage, original_tests=None):
     assert "smavgs 0.2.0" == run("smavgs", "--version").strip()
     assert "work" in run("smavg", "--help")
     assert run("smavg", "--help") == run("smavgs", "classic", "--help")
-    assert "superii.site" in run("smavgs", "credits")
-    sample = kit / "examples/super-ii-history"
+    credits = run("smavgs", "credits")
+    assert "superii.site" in credits and "Created by Avi" in credits and "https://x.com/XTeamPal" in credits
+    for name in ("LICENSE", "NOTICE", "CODE_OF_CONDUCT.md", "CONTRIBUTING.md", "SECURITY.md"):
+        assert (kit / name).is_file()
+    sample = kit / "examples/smavg-history"
     inputs = files(sample)
-    assert len(inputs) == 12 and sum(p.stat().st_size for p in sample.iterdir()) == 133029
-    assert "12 regular files restored byte for byte" in run("smavgs", "try")
+    assert len(inputs) == 4 and sum(p.stat().st_size for p in sample.iterdir()) == 32341
+    assert "4 regular files restored byte for byte" in run("smavgs", "try")
     tiny = home / "tiny notes"
     tiny.mkdir()
     (tiny / "note.txt").write_bytes(b"my note\n")
@@ -69,13 +72,13 @@ def check(archive, stage, original_tests=None):
         assert "serverInfo" in replies[1] and tool in [t["name"] for t in replies[2]["tools"]]
         assert not replies[3].get("isError") and replies[3]["content"]
     starter = kit / ("First check.command" if "apple" in archive.name else "first-check.sh")
-    assert "12 regular files restored byte for byte" in subprocess.check_output(
+    assert "4 regular files restored byte for byte" in subprocess.check_output(
         [starter], cwd=home, env={**env, "PATH":os.defpath}, stdin=subprocess.DEVNULL, text=True)
     if original_tests:
         subprocess.run([kit / "libexec/python/bin/python3", "-I", "-B", "-m", "unittest", "discover",
                         "-s", original_tests.resolve()], cwd=home, env={**env, "PATH":os.defpath}, check=True)
     print("SHA-256 verified. Both CLIs and both MCP servers ran from a moved package with no system Python on PATH.")
-    print("Both archive directions restored all 12 real files. Exact expansion and the bundled typed receiver passed.")
+    print("Both archive directions restored all 4 real files. Exact expansion and the bundled typed receiver passed.")
 
 
 if __name__ == "__main__":

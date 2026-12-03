@@ -38,9 +38,9 @@ pub fn run(source: Option<PathBuf>) -> Result<()> {
             .canonicalize()?
             .parent()
             .context("cannot locate the distribution folder")?
-            .join("examples/super-ii-history"),
+            .join("examples/smavg-history"),
     };
-    ensure!(source.is_dir(), "choose a folder with 'smavgs try PATH', or extract the complete download for the included Super ii history");
+    ensure!(source.is_dir(), "choose a folder with 'smavgs try PATH', or extract the complete download for the included Smavg history");
     let scratch = tempfile::tempdir()?;
     let output = scratch.path().join("verified.smavg");
     let restored = scratch.path().join("restored");
